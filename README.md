@@ -123,10 +123,12 @@ Todos rodam da raiz do monorepo:
 | `pnpm db:migrate` | Aplica as migrations |
 | `pnpm db:seed` | Catálogo curado, usuários demo e busca de capas |
 | `pnpm db:reset` | Recria o banco e roda o seed de novo |
-| `pnpm catalog:sync` | Busca capas e banners para o catálogo |
-| `pnpm catalog:import` | Importação em massa do IGDB (`--limit 500`) ou da RAWG (`--source rawg`, `--offset 200`) |
-| `pnpm catalog:enrich` | Completa jogos importados: id da Steam, tempo médio, sinopse em português |
+| `pnpm catalog:sync` | Busca capas e banners para o catálogo (`--limit N`: baixa as imagens dos próximos N mais populares que ainda usam link externo) |
+| `pnpm catalog:import` | Importação em massa do IGDB (`--limit 500` ou `--all`, `--offset`, `--download-top N`, `--skip-details`, `--max-minutes M`) ou da RAWG (`--source rawg`, `--offset 200`) |
+| `pnpm catalog:enrich` | Completa jogos importados: id da Steam, tempo médio, sinopse em português (`--batch N`: próximos N da fila, retomável) |
 | `pnpm stats:refresh` | Recalcula as estatísticas desnormalizadas dos jogos |
+
+O workflow manual **Catálogo** (GitHub Actions → Catálogo → Run workflow) roda `import`, `enrich` ou `sync` no banco de produção, com tempo limite e indicação de onde continuar. Precisa dos secrets `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `IGDB_CLIENT_ID` e `IGDB_CLIENT_SECRET`.
 
 ## Próximos passos sugeridos
 

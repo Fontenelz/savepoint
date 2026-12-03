@@ -9,6 +9,7 @@ import { IgdbProvider, type IgdbDetails } from './providers/igdb.provider';
 import { SteamStoreClient, looksPortuguese, plainText } from './providers/steam-store.client';
 
 export interface DetailsResult {
+  id: string;
   slug: string;
   title: string;
   steamAppId: boolean;
@@ -49,15 +50,22 @@ export class CatalogDetailsService {
   ) {}
 
 
+  /**
+   * Sem opções: todos os jogos importados. `gameIds`: só esses. `pending`: os próximos N da fila
+   * (ainda não completados), na ordem de importação — que é a de popularidade.
+   * Todo jogo processado sai da fila (detailsCheckedAt), tenha achado algo ou não.
+   */
   async enrich(
-    opts: { gameIds?: string[]; onProgress?: (r: DetailsResult, i: number, total: number) => void } = {},
+    opts: { gameIds?: string[]; pending?: number; onProgress?: (r: DetailsResult, i: number, total: number) => void } = {},
   ): Promise<DetailsResult[]> {
     const games = await this.prisma.game.findMany({
       where: {
         OR: [{ igdbId: { not: null } }, { rawgId: { not: null } }],
         ...(opts.gameIds ? { id: { in: opts.gameIds } } : {}),
+        ...(opts.pending ? { detailsCheckedAt: null } : {}),
       },
-      orderBy: { title: 'asc' },
+      orderBy: opts.pending ? [{ createdAt: 'asc' }, { id: 'asc' }] : { title: 'asc' },
+      ...(opts.pending ? { take: opts.pending } : {}),
       select: {
         id: true,
         slug: true,
@@ -96,8 +104,8 @@ export class CatalogDetailsService {
     for (const [i, g] of games.entries()) {
       const d = g.igdbId ? details.get(g.igdbId) : undefined;
       const w = (d ? byIgdb.get(d.slug) : undefined) ?? (g.rawgId ? byRawg.get(g.rawgId) : undefined);
-      const data: Prisma.GameUpdateInput = {};
-      const result: DetailsResult = { slug: g.slug, title: g.title, steamAppId: false, avgHours: false, summary: null };
+      const data: Prisma.GameUpdateInput = { detailsCheckedAt: new Date() };
+      const result: DetailsResult = { id: g.id, slug: g.slug, title: g.title, steamAppId: false, avgHours: false, summary: null };
 
       // Um app id por jogo: se outro jogo já usa (ex.: criado pela importação da Steam), não duplica.
       let steamAppId = g.steamAppId;
@@ -129,7 +137,7 @@ export class CatalogDetailsService {
         }
       }
 
-      if (Object.keys(data).length) await this.prisma.game.update({ where: { id: g.id }, data });
+      await this.prisma.game.update({ where: { id: g.id }, data });
       results.push(result);
       opts.onProgress?.(result, i, games.length);
     }
@@ -184,11 +192,27 @@ export class CatalogDetailsService {
    * Avaliações da loja da Steam (% positivas e total) de todo jogo com app id: base da nota
    * sugerida aos jogadores. Só os que ainda não têm, ou todos com `refresh`.
    */
+  /** Jogos importados ainda na fila do enrich em lotes. */
+  pendingCount(): Promise<number> {
+    return this.prisma.game.count({
+      where: { OR: [{ igdbId: { not: null } }, { rawgId: { not: null } }], detailsCheckedAt: null },
+    });
+  }
+
   async fillSteamScores(
-    opts: { refresh?: boolean; onProgress?: (title: string, score: number | null, i: number, total: number) => void } = {},
+    opts: {
+      refresh?: boolean;
+      /** Só estes jogos (lote do enrich): sem isso, os que nunca têm avaliação seriam tentados a cada rodada. */
+      gameIds?: string[];
+      onProgress?: (title: string, score: number | null, i: number, total: number) => void;
+    } = {},
   ): Promise<{ filled: number; total: number }> {
     const games = await this.prisma.game.findMany({
-      where: { steamAppId: { not: null }, ...(opts.refresh ? {} : { steamScore: null }) },
+      where: {
+        steamAppId: { not: null },
+        ...(opts.refresh ? {} : { steamScore: null }),
+        ...(opts.gameIds ? { id: { in: opts.gameIds } } : {}),
+      },
       orderBy: { title: 'asc' },
       select: { id: true, title: true, steamAppId: true },
     });

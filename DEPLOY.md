@@ -6,7 +6,7 @@ Arquitetura em produção:
 | --- | --- | --- |
 | Site (Next.js) | Vercel | `savepoint-web` → Root Directory `apps/web` |
 | API (NestJS, como função serverless) | Vercel | `savepoint-api` → Root Directory `apps/api` |
-| Banco | Prisma Postgres (Marketplace da Vercel) | conectado ao `savepoint-api` |
+| Banco | Neon (Postgres) | conectado ao `savepoint-api` |
 | Capas e banners | Vercel Blob | conectado ao `savepoint-api` |
 
 O navegador só fala com o site. O site chama a API pelo servidor (variável `API_URL`).
@@ -21,7 +21,7 @@ O navegador só fala com o site. O site chama a API pelo servidor (variável `AP
 1. Vercel → **Add New → Project** → importe o repositório.
 2. **Root Directory:** `apps/api`. Framework: *Other* (o `apps/api/vercel.json` já define build e rotas).
 3. Antes do primeiro deploy, em **Storage**:
-   - **Create → Prisma Postgres** (Marketplace) e conecte ao projeto. Isso cria a `DATABASE_URL`.
+   - **Create → Neon** (Marketplace) e conecte ao projeto, ou crie o banco no painel do Neon e adicione a `DATABASE_URL` à mão.
    - **Create → Blob** e conecte ao projeto. Isso cria a `BLOB_READ_WRITE_TOKEN`.
 4. Em **Settings → Environment Variables** (Production), adicione:
    - `JWT_SECRET` — gere um novo: `openssl rand -hex 32`. **Não reutilize o do `.env` local.**
