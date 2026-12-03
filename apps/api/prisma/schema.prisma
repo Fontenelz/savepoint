@@ -90,6 +90,9 @@ model Game {
   avgHours    Float?
   /// Sugestão (não regra) de jogo sem final definido: esportes, MMO, só multijogador. Destaca "Sem fim".
   endlessHint Boolean       @default(false)
+  /// Quando o catalog:enrich completou este jogo (sinopse, Steam, tempo médio). Nulo = ainda na fila:
+  /// permite enriquecer um catálogo grande em lotes, retomando de onde parou.
+  detailsCheckedAt DateTime?
   source      CatalogSource @default(LOCAL)
   externalId  String?
   createdById String?

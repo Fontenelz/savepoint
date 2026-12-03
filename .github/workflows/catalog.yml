@@ -1,0 +1,98 @@
+name: Catálogo
+
+# Importação em massa e enriquecimento do catálogo no banco de PRODUÇÃO. Só roda manualmente
+# (Actions → Catálogo → Run workflow). Cada execução vai até "minutos" e mostra no fim de onde
+# continuar; jogos já importados/processados são pulados, então repetir é seguro.
+#
+# Secrets do repositório: DATABASE_URL e BLOB_READ_WRITE_TOKEN (os mesmos da API na Vercel),
+# IGDB_CLIENT_ID e IGDB_CLIENT_SECRET.
+on:
+  workflow_dispatch:
+    inputs:
+      tarefa:
+        description: 'import = trazer jogos do IGDB · enrich = sinopse/Steam/tempo médio · sync = baixar imagens'
+        type: choice
+        options: [import, enrich, sync]
+        default: import
+      quantidade:
+        description: 'import: quantos jogos (vazio = até o fim da lista) · enrich: tamanho do lote · sync: quantos jogos'
+        required: false
+        default: ''
+      offset:
+        description: 'import: posição no ranking do IGDB para começar (a execução anterior mostra o próximo)'
+        required: false
+        default: '0'
+      baixar_imagens_ate:
+        description: 'import: baixa as imagens só até esta posição do ranking; depois, link do CDN do IGDB'
+        required: false
+        default: '1000'
+      minutos:
+        description: 'Tempo máximo de trabalho (o job tem limite de 6 h)'
+        required: false
+        default: '330'
+
+# Uma execução por vez: duas importações simultâneas disputariam os mesmos jogos.
+concurrency:
+  group: catalogo
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: ${{ inputs.tarefa }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+      IGDB_CLIENT_ID: ${{ secrets.IGDB_CLIENT_ID }}
+      IGDB_CLIENT_SECRET: ${{ secrets.IGDB_CLIENT_SECRET }}
+      # O AppModule exige; os comandos do catálogo não emitem nem validam tokens.
+      JWT_SECRET: nao-usado-pelos-comandos-do-catalogo
+      TURBO_TELEMETRY_DISABLED: 1
+      # Entradas via env (nunca interpoladas direto no script).
+      TAREFA: ${{ inputs.tarefa }}
+      QUANTIDADE: ${{ inputs.quantidade }}
+      OFFSET: ${{ inputs.offset }}
+      BAIXAR_ATE: ${{ inputs.baixar_imagens_ate }}
+      MINUTOS: ${{ inputs.minutos }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Valida entradas
+        run: |
+          for v in "$OFFSET" "$BAIXAR_ATE" "$MINUTOS" ${QUANTIDADE:+"$QUANTIDADE"}; do
+            [[ "$v" =~ ^[0-9]+$ ]] || { echo "::error::Valor inválido: '$v' (use só números)"; exit 1; }
+          done
+          for s in DATABASE_URL IGDB_CLIENT_ID IGDB_CLIENT_SECRET; do
+            [ -n "${!s}" ] || { echo "::error::Secret $s não configurado"; exit 1; }
+          done
+          [ -n "$BLOB_READ_WRITE_TOKEN" ] || echo "::warning::Sem BLOB_READ_WRITE_TOKEN: imagens iriam para o disco do runner (perdidas)."
+
+      - name: Compila pacotes
+        run: pnpm turbo run build --filter=@savepoint/api
+
+      - name: ${{ inputs.tarefa }}
+        working-directory: apps/api
+        run: |
+          case "$TAREFA" in
+            import)
+              node dist/catalog/import.cli.js \
+                $([ -n "$QUANTIDADE" ] && echo "--limit $QUANTIDADE" || echo "--all") \
+                --offset "$OFFSET" --download-top "$BAIXAR_ATE" --skip-details --max-minutes "$MINUTOS" ;;
+            enrich)
+              node dist/catalog/enrich.cli.js --batch "${QUANTIDADE:-100000}" --max-minutes "$MINUTOS" ;;
+            sync)
+              node dist/catalog/sync.cli.js --limit "${QUANTIDADE:-500}" ;;
+          esac

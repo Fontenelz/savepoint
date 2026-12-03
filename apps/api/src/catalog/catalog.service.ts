@@ -83,10 +83,15 @@ export class CatalogService {
   /**
    * Salva um jogo externo já obtido no banco local e baixa as imagens para o nosso armazenamento.
    * Idempotente: se o jogo já existe (pelo id externo ou mesmo título + ano), só vincula o id.
+   *
+   * Importação em massa: `media: false` guarda o link do CDN da fonte em vez de baixar (o
+   * `catalog:sync --limit` baixa depois os mais populares) e `details: false` deixa sinopse/Steam/tempo
+   * médio para o `catalog:enrich --batch` (o jogo fica na fila: detailsCheckedAt nulo).
    */
   async importExternal(
     ext: ExternalGame,
     userId: string | null,
+    opts: { media?: boolean; details?: boolean } = {},
   ): Promise<{ slug: string; status: 'created' | 'linked' | 'exists' }> {
     const existing = await this.prisma.game.findUnique({ where: { igdbId: ext.externalId }, select: { slug: true } });
     if (existing) return { slug: existing.slug, status: 'exists' };
@@ -121,9 +126,9 @@ export class CatalogService {
       },
     });
     // Baixa as imagens para o armazenamento local (não depender do CDN externo).
-    await this.enrichGame(slug).catch(() => undefined);
+    if (opts.media ?? true) await this.enrichGame(slug).catch(() => undefined);
     // Sinopse em português, app id da Steam e tempo médio (opcional: nunca impede a importação).
-    await this.details.enrich({ gameIds: [created.id] }).catch(() => undefined);
+    if (opts.details ?? true) await this.details.enrich({ gameIds: [created.id] }).catch(() => undefined);
     return { slug, status: 'created' };
   }
 
@@ -266,11 +271,15 @@ export class CatalogService {
   }
 
   /** Enriquece todo o catálogo (por padrão só jogos sem capa/banner local). */
-  async sync(opts: { force?: boolean; onProgress?: (msg: string) => void } = {}): Promise<SyncReport> {
+  async sync(opts: { force?: boolean; limit?: number; onProgress?: (msg: string) => void } = {}): Promise<SyncReport> {
     const games = await this.prisma.game.findMany({
       where: opts.force
         ? {}
-        : {
+        : opts.limit
+          ? // Com limite: só quem tem link externo ainda não baixado. Jogos sem imagem em nenhuma fonte
+            // ficariam sempre no topo da fila e seriam tentados de novo a cada rodada.
+            { OR: [{ coverUrl: { startsWith: 'http' } }, { backdropUrl: { startsWith: 'http' } }].map((c) => this.notStored(c)) }
+          : {
             OR: [
               { coverUrl: null },
               { backdropUrl: null },
@@ -281,7 +290,10 @@ export class CatalogService {
               ...(this.media.driver === 'blob' ? [{ NOT: { backdropUrl: { contains: '.blob.vercel-storage.com' } } }] : []),
             ],
           },
-      orderBy: { title: 'asc' },
+      // Com limite: os primeiros importados, que são os mais populares (a importação segue a
+      // popularidade da fonte). Assim só o topo do catálogo ocupa espaço no armazenamento.
+      orderBy: opts.limit ? [{ createdAt: 'asc' }, { id: 'asc' }] : { title: 'asc' },
+      ...(opts.limit ? { take: opts.limit } : {}),
       select: { slug: true, title: true },
     });
 
@@ -300,6 +312,13 @@ export class CatalogService {
       }
     }
     return report;
+  }
+
+  /** Condição "link externo ainda não está no nosso armazenamento" (no Blob, as URLs do Blob também são http). */
+  private notStored(c: { coverUrl: { startsWith: string } } | { backdropUrl: { startsWith: string } }): Prisma.GameWhereInput {
+    if (this.media.driver === 'local') return c;
+    const field = 'coverUrl' in c ? 'coverUrl' : 'backdropUrl';
+    return { AND: [c, { NOT: { [field]: { contains: '.blob.vercel-storage.com' } } }] };
   }
 
   async upsertGenres(ext: Pick<ExternalGame, 'genres'>) {
