@@ -10,8 +10,10 @@ import {
   type GameSummary,
   type HomeData,
   type Paginated,
+  type ListSummary,
   type PlayStatus,
   type RankingData,
+  type ReviewView,
 } from '@savepoint/shared';
 import {
   gameSummarySelect,
@@ -22,9 +24,10 @@ import {
   paged,
   paginate,
   toGameSummary,
-  toListSummary,
+  toListSummaries,
   toCheckpointView,
-  toReviewView,
+  toReviewViews,
+  inOrder,
   toUserGameState,
   userGameStateSelect,
   userSummarySelect,
@@ -107,8 +110,7 @@ export class GamesService {
     });
     if (!game) throw new NotFoundException('Jogo não encontrado');
 
-    const reviewWhere = { gameId: game.id, ...hasReview };
-    const [ratingGroups, statusGroups, hours, listCount, logCount, popular, recent, lists, viewer, friends, similar, viewerSave] =
+    const [ratingGroups, statusGroups, hours, listCount, logCount, reviews, lists, viewer, friends, similar, viewerSave] =
       await Promise.all([
         this.prisma.userGame.groupBy({
           by: ['rating'],
@@ -126,21 +128,7 @@ export class GamesService {
         }),
         this.prisma.listItem.count({ where: { gameId: game.id } }),
         this.prisma.logEntry.count({ where: { gameId: game.id, isPublic: true } }),
-        // Uma review por pessoa: ninguém ocupa a seção sozinho (vale a mais curtida/mais recente).
-        this.prisma.save.findMany({
-          where: reviewWhere,
-          orderBy: [{ likes: { _count: 'desc' } }, { reviewedAt: 'desc' }],
-          distinct: ['userId'],
-          take: 4,
-          select: reviewSelect(viewerId),
-        }),
-        this.prisma.save.findMany({
-          where: reviewWhere,
-          orderBy: { reviewedAt: 'desc' },
-          distinct: ['userId'],
-          take: 6,
-          select: reviewSelect(viewerId),
-        }),
+        this.gameReviews(game.id, viewerId),
         this.prisma.gameList.findMany({
           where: { items: { some: { gameId: game.id } } },
           orderBy: { updatedAt: 'desc' },
@@ -176,7 +164,7 @@ export class GamesService {
     for (const g of statusGroups) if (g.status) statusCounts[g.status] = g._count._all;
 
     // Reviews populares e recentes podem se repetir; mostra cada uma uma vez só.
-    const popularIds = new Set(popular.map((p) => p.id));
+    const popularIds = new Set(reviews.popular.map((p) => p.id));
 
     return {
       ...toGameSummary({ ...game, genres: game.genres.slice(0, 1) }),
@@ -203,12 +191,60 @@ export class GamesService {
       },
       viewer: viewer ? toUserGameState(viewer) : null,
       viewerSave,
-      popularReviews: popular.map(toReviewView),
-      recentReviews: recent.filter((r) => !popularIds.has(r.id)).map(toReviewView),
-      lists: lists.map(toListSummary),
+      popularReviews: reviews.popular,
+      recentReviews: reviews.recent.filter((r) => !popularIds.has(r.id)),
+      lists: await toListSummaries(this.prisma, lists),
       friends,
       similar,
     };
+  }
+
+  /**
+   * Reviews da página do jogo, uma por pessoa (ninguém ocupa a seção sozinho): a mais curtida dela
+   * (populares) e a mais recente dela (recentes).
+   * Em SQL com DISTINCT ON: o `distinct` do Prisma busca TODAS as reviews do jogo e deduplica em
+   * memória, e o orderBy por `likes._count` agrega a tabela inteira de curtidas.
+   */
+  private async gameReviews(gameId: string, viewerId?: string) {
+    const [popular, recent] = await Promise.all([
+      this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM (
+          SELECT DISTINCT ON (s."userId") s."id", s."reviewedAt",
+                 (SELECT COUNT(*) FROM "ReviewLike" l WHERE l."saveId" = s."id") AS likes
+          FROM "Save" s
+          WHERE s."gameId" = ${gameId} AND s."review" IS NOT NULL
+          ORDER BY s."userId", likes DESC, s."reviewedAt" DESC
+        ) t
+        ORDER BY likes DESC, "reviewedAt" DESC
+        LIMIT 4
+      `,
+      this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM (
+          SELECT DISTINCT ON (s."userId") s."id", s."reviewedAt"
+          FROM "Save" s
+          WHERE s."gameId" = ${gameId} AND s."review" IS NOT NULL
+          ORDER BY s."userId", s."reviewedAt" DESC
+        ) t
+        ORDER BY "reviewedAt" DESC
+        LIMIT 6
+      `,
+    ]);
+    const views = await this.reviewsByIds([...popular, ...recent].map((r) => r.id), viewerId);
+    return { popular: inOrder(popular.map((r) => r.id), views), recent: inOrder(recent.map((r) => r.id), views) };
+  }
+
+  /** Busca e converte listas por id, na ordem dos ids. */
+  private async listsByIds(ids: string[]): Promise<ListSummary[]> {
+    if (!ids.length) return [];
+    const rows = await this.prisma.gameList.findMany({ where: { id: { in: ids } }, select: listSummarySelect });
+    return toListSummaries(this.prisma, inOrder(ids, rows));
+  }
+
+  /** Busca e converte reviews por id (ordem livre: quem chama reordena com inOrder). */
+  private async reviewsByIds(ids: string[], viewerId?: string): Promise<ReviewView[]> {
+    if (!ids.length) return [];
+    const rows = await this.prisma.save.findMany({ where: { id: { in: [...new Set(ids)] } }, select: reviewSelect(viewerId) });
+    return toReviewViews(this.prisma, rows);
   }
 
   /**
@@ -288,25 +324,29 @@ export class GamesService {
   async home(viewerId?: string): Promise<HomeData> {
     const since = new Date(Date.now() - 1000 * 60 * 60 * 24 * TRENDING_DAYS);
 
-    const [ids, recentReviews, popularReviews, lists, friends, games, users, logs] = await Promise.all([
+    const [ids, recentIds, popularIds, listIds, friends, games, users, logs] = await Promise.all([
       this.trendingIds(since),
       this.prisma.save.findMany({
         where: { ...hasReview, spoiler: false },
         orderBy: { reviewedAt: 'desc' },
         take: 6,
-        select: reviewSelect(viewerId),
+        select: { id: true },
       }),
-      this.prisma.save.findMany({
-        where: { ...hasReview, reviewedAt: { gte: since } },
-        orderBy: [{ likes: { _count: 'desc' } }, { reviewedAt: 'desc' }],
-        take: 6,
-        select: reviewSelect(viewerId),
-      }),
-      this.prisma.gameList.findMany({
-        orderBy: [{ items: { _count: 'desc' } }, { updatedAt: 'desc' }],
-        take: 4,
-        select: listSummarySelect,
-      }),
+      // Mais curtidas da janela: conta as curtidas só das reviews da janela (índice por saveId), em vez
+      // do orderBy por `likes._count`, que agrega a tabela inteira de curtidas.
+      this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT s."id" FROM "Save" s
+        WHERE s."review" IS NOT NULL AND s."reviewedAt" >= ${since}
+        ORDER BY (SELECT COUNT(*) FROM "ReviewLike" l WHERE l."saveId" = s."id") DESC, s."reviewedAt" DESC
+        LIMIT 6
+      `,
+      // Listas com mais itens: conta só os itens de cada lista (índice por listId), em vez do orderBy por
+      // `items._count`, que agrega a tabela inteira de itens.
+      this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT gl."id" FROM "GameList" gl
+        ORDER BY (SELECT COUNT(*) FROM "ListItem" i WHERE i."listId" = gl."id") DESC, gl."updatedAt" DESC
+        LIMIT 4
+      `,
       viewerId
         ? this.prisma.logEntry.findMany({
             where: { isPublic: true, user: { followers: { some: { followerId: viewerId } } } },
@@ -332,12 +372,14 @@ export class GamesService {
       trending = [...trending, ...filler];
     }
 
-    const popularIds = new Set(popularReviews.map((r) => r.id));
+    const reviews = await this.reviewsByIds([...popularIds, ...recentIds].map((r) => r.id), viewerId);
+    const popularReviews = inOrder(popularIds.map((r) => r.id), reviews);
+    const popularSet = new Set(popularReviews.map((r) => r.id));
     return {
       trending: trending.map(toGameSummary),
-      popularReviews: popularReviews.map(toReviewView),
-      recentReviews: recentReviews.filter((r) => !popularIds.has(r.id)).map(toReviewView),
-      lists: lists.map(toListSummary),
+      popularReviews,
+      recentReviews: inOrder(recentIds.map((r) => r.id), reviews).filter((r) => !popularSet.has(r.id)),
+      lists: await this.listsByIds(listIds.map((l) => l.id)),
       friends: friends.map(toCheckpointView),
       totals: { games, users, logs },
     };
@@ -399,13 +441,25 @@ export class GamesService {
    * Desempate fixo (a ordem não muda entre visitas): jogado mais recentemente, playerCount, título.
    */
   private async trendingIds(since: Date): Promise<string[]> {
+    // Agrega o diário antes de juntar com Game, e conta pessoas deduplicando (jogo, pessoa) com
+    // GROUP BY em vez de COUNT(DISTINCT): o COUNT(DISTINCT) exige ordenar todos os checkpoints da
+    // janela por (jogo, pessoa), e essa ordenação transbordava para o disco. Mesmo resultado.
+    // Não criar índice começando por playedOn para isto: o feed de amigos passa a usá-lo para o
+    // ORDER BY playedOn e fica ~5x mais lento (medido).
     const rows = await this.prisma.$queryRaw<{ gameId: string }[]>`
-      SELECT l."gameId"
-      FROM "LogEntry" l
-      JOIN "Game" g ON g."id" = l."gameId"
-      WHERE l."playedOn" >= ${since}
-      GROUP BY l."gameId", g."playerCount", g."title"
-      ORDER BY COUNT(DISTINCT l."userId") DESC, MAX(l."playedOn") DESC, g."playerCount" DESC, g."title" ASC
+      SELECT t."gameId"
+      FROM (
+        SELECT x."gameId", COUNT(*) AS people, MAX(x.last) AS last
+        FROM (
+          SELECT l."gameId", l."userId", MAX(l."playedOn") AS last
+          FROM "LogEntry" l
+          WHERE l."playedOn" >= ${since}
+          GROUP BY l."gameId", l."userId"
+        ) x
+        GROUP BY x."gameId"
+      ) t
+      JOIN "Game" g ON g."id" = t."gameId"
+      ORDER BY t.people DESC, t.last DESC, g."playerCount" DESC, g."title" ASC
       LIMIT ${TRENDING_SIZE}
     `;
     return rows.map((r) => r.gameId);
