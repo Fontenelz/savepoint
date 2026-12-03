@@ -1,7 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { listSchema, type ListDetail, type ListSummary, type Paginated } from '@savepoint/shared';
 import type { z } from 'zod';
-import { gameSummarySelect, listSummarySelect, paged, paginate, toGameSummary, toListSummary } from '../core/mappers';
+import { gameSummarySelect, listSummarySelect, paged, paginate, toGameSummary, toListSummaries, toListSummary } from '../core/mappers';
 import { PrismaService } from '../core/prisma.service';
 
 type ListInput = z.output<typeof listSchema>;
@@ -21,7 +21,7 @@ export class ListsService {
       }),
       this.prisma.gameList.count({ where: { items: { some: {} } } }),
     ]);
-    return paged(rows.map(toListSummary), total, page, PAGE_SIZE);
+    return paged(await toListSummaries(this.prisma, rows), total, page, PAGE_SIZE);
   }
 
   async get(id: string, viewerId?: string): Promise<ListDetail> {
@@ -38,7 +38,8 @@ export class ListsService {
     if (!list) throw new NotFoundException('Lista não encontrada');
 
     return {
-      ...toListSummary({ ...list, items: list.items.slice(0, 5) }),
+      // Detalhe já traz todos os itens: o total é o tamanho da lista.
+      ...toListSummary({ ...list, items: list.items.slice(0, 5) }, list.items.length),
       isOwner: list.user.id === viewerId,
       items: list.items.map((i) => ({ position: i.position, note: i.note, game: toGameSummary(i.game) })),
     };

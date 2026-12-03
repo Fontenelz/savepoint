@@ -25,10 +25,11 @@ import {
   paged,
   paginate,
   toGameSummary,
-  toListSummary,
+  toListSummaries,
   toCheckpointView,
-  toReviewView,
+  toReviewViews,
   visibleCheckpoints,
+  inOrder,
   toUserGameState,
   userGameStateSelect,
   userSummarySelect,
@@ -61,13 +62,13 @@ export class UsersService {
         createdAt: true,
         steamId: true,
         steamName: true,
-        _count: { select: { followers: true, following: true, lists: true } },
+        // Sem `_count` de followers/following/lists: o Prisma agrega as tabelas inteiras para 1 usuário.
       },
     });
     if (!user) throw new NotFoundException('Usuário não encontrado');
 
     const yearStart = new Date(Date.UTC(new Date().getUTCFullYear(), 0, 1));
-    const [statusGroups, ratingGroups, hours, reviews, thisYear, favorites, recentLogs, recentReviews, playing, played, follows] =
+    const [statusGroups, ratingGroups, hours, reviews, thisYear, favorites, recentLogs, recentReviews, playing, played, follows, followers, following, lists] =
       await Promise.all([
         this.prisma.userGame.groupBy({
           by: ['status'],
@@ -87,13 +88,7 @@ export class UsersService {
           orderBy: { favoriteRank: 'asc' },
           select: { game: { select: gameSummarySelect } },
         }),
-        this.prisma.logEntry.findMany({
-          where: { userId: user.id, ...visibleCheckpoints(viewerId) },
-          orderBy: [{ playedOn: 'desc' }, { createdAt: 'desc' }],
-          distinct: ['gameId'], // um card por jogo (o checkpoint mais recente); o histórico fica no diário
-          take: 18, // carrossel "Atividade recente"
-          select: checkpointSelect,
-        }),
+        this.recentLogs(user.id, viewerId),
         this.prisma.save.findMany({
           where: { userId: user.id, ...hasReview },
           orderBy: { reviewedAt: 'desc' },
@@ -118,6 +113,9 @@ export class UsersService {
               where: { followerId_followingId: { followerId: viewerId, followingId: user.id } },
             })
           : null,
+        this.prisma.follow.count({ where: { followingId: user.id } }),
+        this.prisma.follow.count({ where: { followerId: user.id } }),
+        this.prisma.gameList.count({ where: { userId: user.id } }),
       ]);
 
     const statusCounts = Object.fromEntries(PLAY_STATUSES.map((s) => [s, 0])) as Record<PlayStatus, number>;
@@ -135,7 +133,7 @@ export class UsersService {
         .slice(0, 6);
     };
 
-    const { _count, steamId, steamName, ...summary } = user;
+    const { steamId, steamName, ...summary } = user;
     return {
       user: {
         ...summary,
@@ -153,9 +151,9 @@ export class UsersService {
         thisYear: thisYear.length,
         hours: Math.round(hours._sum.hoursPlayed ?? 0),
         reviews,
-        lists: _count.lists,
-        followers: _count.followers,
-        following: _count.following,
+        lists,
+        followers,
+        following,
       },
       favorites: favorites.map((f) => toGameSummary(f.game)),
       statusCounts,
@@ -163,7 +161,7 @@ export class UsersService {
       topGenres: tally(played.flatMap((p) => p.game.genres.map((g) => g.name))),
       topPlatforms: tally(played.flatMap((p) => (p.platform ? [p.platform.name] : []))),
       recentLogs: recentLogs.map(toCheckpointView),
-      recentReviews: recentReviews.map(toReviewView),
+      recentReviews: await toReviewViews(this.prisma, recentReviews),
       currentlyPlaying: playing.map((p) => toGameSummary(p.game)),
     };
   }
@@ -256,7 +254,7 @@ export class UsersService {
       }),
       this.prisma.save.count({ where }),
     ]);
-    return paged(rows.map(toReviewView), total, page, pageSize);
+    return paged(await toReviewViews(this.prisma, rows), total, page, pageSize);
   }
 
   async lists(username: string): Promise<ListSummary[]> {
@@ -266,7 +264,7 @@ export class UsersService {
       orderBy: { updatedAt: 'desc' },
       select: listSummarySelect,
     });
-    return rows.map(toListSummary);
+    return toListSummaries(this.prisma, rows);
   }
 
   async follow(viewerId: string, username: string, follow: boolean) {
@@ -297,14 +295,51 @@ export class UsersService {
     return paged(rows.map(toCheckpointView), total, page, pageSize);
   }
 
+  /**
+   * Carrossel "Atividade recente": um card por jogo (o checkpoint mais recente), até 18; o histórico
+   * fica no diário. Em SQL com DISTINCT ON: o `distinct` do Prisma busca TODOS os checkpoints da pessoa
+   * e deduplica em memória.
+   */
+  private async recentLogs(userId: string, viewerId?: string) {
+    // Mesma regra de visibleCheckpoints: o dono vê tudo; os outros, só os públicos.
+    const visible = viewerId === userId ? Prisma.empty : Prisma.sql`AND l."isPublic" = true`;
+    const ids = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM (
+        SELECT DISTINCT ON (l."gameId") l."id", l."playedOn", l."createdAt"
+        FROM "LogEntry" l
+        WHERE l."userId" = ${userId} ${visible}
+        ORDER BY l."gameId", l."playedOn" DESC, l."createdAt" DESC
+      ) t
+      ORDER BY "playedOn" DESC, "createdAt" DESC
+      LIMIT 18
+    `;
+    if (!ids.length) return [];
+    const rows = await this.prisma.logEntry.findMany({ where: { id: { in: ids.map((r) => r.id) } }, select: checkpointSelect });
+    return inOrder(
+      ids.map((r) => r.id),
+      rows,
+    );
+  }
+
   async suggestions(viewerId: string) {
+    // Quem mais registra no diário: conta só os checkpoints de cada pessoa (índice por userId), em vez
+    // do orderBy por `logs._count`, que agrega a tabela inteira do diário.
+    const ids = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT u."id" FROM "User" u
+      WHERE u."id" <> ${viewerId}
+        AND NOT EXISTS (SELECT 1 FROM "Follow" f WHERE f."followerId" = ${viewerId} AND f."followingId" = u."id")
+      ORDER BY (SELECT COUNT(*) FROM "LogEntry" l WHERE l."userId" = u."id") DESC
+      LIMIT 6
+    `;
+    if (!ids.length) return [];
     const rows = await this.prisma.user.findMany({
-      where: { id: { not: viewerId }, followers: { none: { followerId: viewerId } } },
-      orderBy: { logs: { _count: 'desc' } },
-      take: 6,
+      where: { id: { in: ids.map((r) => r.id) } },
       select: { ...userSummarySelect, bio: true },
     });
-    return rows;
+    return inOrder(
+      ids.map((r) => r.id),
+      rows,
+    );
   }
 
   async updateProfile(userId: string, input: UpdateProfileInput) {

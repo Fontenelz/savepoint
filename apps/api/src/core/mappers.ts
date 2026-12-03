@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma, type PrismaClient } from '@prisma/client';
 import {
   canRate,
   type CheckpointView,
@@ -128,14 +128,45 @@ export function reviewSelect(viewerId?: string) {
     platform: { select: { short: true } },
     user: { select: userSummarySelect },
     game: { select: gameSummarySelect },
-    _count: { select: { likes: true, comments: true } },
+    // Sem `_count` aqui: o Prisma 6 o traduz em LEFT JOIN (SELECT saveId, COUNT(*) ... GROUP BY saveId)
+    // sobre a tabela INTEIRA de curtidas/comentários, a cada consulta. As contagens vêm de
+    // reviewCounts(), só para os ids da página (ver toReviewViews).
     likes: { where: { userId: viewerId ?? '__anon__' }, select: { userId: true }, take: 1 },
   } satisfies Prisma.SaveSelect;
 }
 
 type ReviewRow = Prisma.SaveGetPayload<{ select: ReturnType<typeof reviewSelect> }>;
+type ReviewCounts = { likes: number; comments: number };
 
-export function toReviewView(r: ReviewRow): ReviewView {
+/** Curtidas e comentários de cada review, contados só para os ids pedidos (índices por saveId). */
+export async function reviewCounts(prisma: PrismaClient, ids: string[]): Promise<Map<string, ReviewCounts>> {
+  const counts = new Map<string, ReviewCounts>(ids.map((id) => [id, { likes: 0, comments: 0 }]));
+  if (!ids.length) return counts;
+  const [likes, comments] = await Promise.all([
+    prisma.reviewLike.groupBy({ by: ['saveId'], where: { saveId: { in: ids } }, _count: { _all: true } }),
+    prisma.reviewComment.groupBy({ by: ['saveId'], where: { saveId: { in: ids } }, _count: { _all: true } }),
+  ]);
+  for (const l of likes) counts.get(l.saveId)!.likes = l._count._all;
+  for (const c of comments) counts.get(c.saveId)!.comments = c._count._all;
+  return counts;
+}
+
+/** Converte as linhas de reviewSelect, buscando as contagens de uma vez. */
+export async function toReviewViews(prisma: PrismaClient, rows: ReviewRow[]): Promise<ReviewView[]> {
+  const counts = await reviewCounts(
+    prisma,
+    rows.map((r) => r.id),
+  );
+  return rows.map((r) => toReviewView(r, counts.get(r.id)!));
+}
+
+/** Reordena `rows` na ordem de `ids` (resultado de um SELECT id ... ORDER BY), descartando ausentes. */
+export function inOrder<T extends { id: string }>(ids: string[], rows: T[]): T[] {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
+export function toReviewView(r: ReviewRow, counts: ReviewCounts): ReviewView {
   return {
     id: r.id,
     save: toSaveSummary(r),
@@ -148,8 +179,8 @@ export function toReviewView(r: ReviewRow): ReviewView {
     hours: r.hours,
     user: r.user,
     game: toGameSummary(r.game),
-    likeCount: r._count.likes,
-    commentCount: r._count.comments,
+    likeCount: counts.likes,
+    commentCount: counts.comments,
     viewerLiked: r.likes.length > 0,
   };
 }
@@ -161,7 +192,7 @@ export const listSummarySelect = {
   ranked: true,
   updatedAt: true,
   user: { select: userSummarySelect },
-  _count: { select: { items: true } },
+  // Sem `_count` de itens: o Prisma agrega a tabela inteira de ListItem. Ver toListSummaries.
   items: {
     orderBy: { position: 'asc' },
     take: 5,
@@ -171,7 +202,19 @@ export const listSummarySelect = {
 
 type ListRow = Prisma.GameListGetPayload<{ select: typeof listSummarySelect }>;
 
-export function toListSummary(l: ListRow): ListSummary {
+/** Converte listas buscando o nº de itens de todas de uma vez (só das listas pedidas). */
+export async function toListSummaries(prisma: PrismaClient, rows: ListRow[]): Promise<ListSummary[]> {
+  if (!rows.length) return [];
+  const groups = await prisma.listItem.groupBy({
+    by: ['listId'],
+    where: { listId: { in: rows.map((l) => l.id) } },
+    _count: { _all: true },
+  });
+  const counts = new Map(groups.map((g) => [g.listId, g._count._all]));
+  return rows.map((l) => toListSummary(l, counts.get(l.id) ?? 0));
+}
+
+export function toListSummary(l: ListRow, itemCount: number): ListSummary {
   return {
     id: l.id,
     title: l.title,
@@ -179,7 +222,7 @@ export function toListSummary(l: ListRow): ListSummary {
     ranked: l.ranked,
     updatedAt: l.updatedAt.toISOString(),
     user: l.user,
-    itemCount: l._count.items,
+    itemCount,
     preview: l.items.map((i) => toGameSummary(i.game)),
   };
 }

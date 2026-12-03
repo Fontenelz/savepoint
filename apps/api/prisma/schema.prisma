@@ -248,6 +248,8 @@ model ReviewLike {
   save      Save     @relation(fields: [saveId], references: [id], onDelete: Cascade)
 
   @@id([userId, saveId])
+  /// Contar curtidas por review: a PK começa por userId e não serve para buscar por saveId.
+  @@index([saveId])
 }
 
 /// Resposta a uma review (de um save).
@@ -271,6 +273,8 @@ model Follow {
   following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
 
   @@id([followerId, followingId])
+  /// Contar seguidores (perfil): a PK começa por followerId e não serve para buscar por followingId.
+  @@index([followingId])
 }
 
 model GameList {
@@ -283,6 +287,9 @@ model GameList {
   updatedAt   DateTime   @updatedAt
   user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       ListItem[]
+
+  /// Listas de uma pessoa (perfil e contagem): não havia índice por userId.
+  @@index([userId])
 }
 
 model ListItem {
@@ -296,6 +303,8 @@ model ListItem {
 
   @@unique([listId, gameId])
   @@index([listId, position])
+  /// Listas que contêm um jogo (página do jogo): o unique começa por listId e não serve para buscar por gameId.
+  @@index([gameId])
 }
 
 /// Tentativas de login com senha errada por conta (proteção contra força bruta).

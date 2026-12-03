@@ -2,7 +2,7 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { canRate, saveReviewSchema, type ReviewComment, type ReviewView, type ViewerSave } from '@savepoint/shared';
 import type { z } from 'zod';
 import { isClosed, JourneyService, todayDate } from '../core/journey.service';
-import { reviewSelect, toReviewView, userSummarySelect } from '../core/mappers';
+import { reviewSelect, toReviewViews, userSummarySelect } from '../core/mappers';
 import { PrismaService } from '../core/prisma.service';
 import { StatsService } from '../core/stats.service';
 
@@ -85,7 +85,8 @@ export class SavesService {
   async get(id: string, viewerId?: string): Promise<ReviewView> {
     const row = await this.prisma.save.findFirst({ where: { id, review: { not: null } }, select: reviewSelect(viewerId) });
     if (!row) throw new NotFoundException('Review não encontrada');
-    return toReviewView(row);
+    const [view] = await toReviewViews(this.prisma, [row]);
+    return view;
   }
 
   async toggleLike(userId: string, saveId: string) {

@@ -103,15 +103,17 @@ export class JourneyService {
     const save = await this.prisma.save.findFirst({
       where: { userId, gameId },
       orderBy: { number: 'desc' },
-      select: { ...saveSummarySelect, spoiler: true, liked: true, _count: { select: { checkpoints: true } } },
+      // Sem `_count` de checkpoints: o Prisma o calcula agregando a tabela inteira do diário.
+      select: { ...saveSummarySelect, spoiler: true, liked: true },
     });
     if (!save) return null;
+    const checkpointCount = await this.prisma.logEntry.count({ where: { saveId: save.id } });
     return {
       ...toSaveSummary(save),
       review: save.review,
       spoiler: save.spoiler,
       liked: save.liked,
-      checkpointCount: save._count.checkpoints,
+      checkpointCount,
     };
   }
 }
