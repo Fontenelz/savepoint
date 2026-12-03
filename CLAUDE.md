@@ -84,5 +84,5 @@ Env: `apps/api/.env` (DATABASE_URL, JWT_SECRET, IGDB opcional) e `apps/web/.env.
 - [x] Importar biblioteca e horas da Steam: Configurações → Steam (OpenID + `STEAM_API_KEY`), importação automática em lotes ao conectar (`SteamModule`). Também `pnpm catalog:import` (IGDB em massa).
 - [ ] "O que jogo agora?" — sugestão do backlog pelo tempo disponível.
 - [ ] Retrospectiva anual compartilhável; comentários em reviews; notificações.
-- [x] **Deploy na Vercel** (ver `DEPLOY.md`): `savepoint-api` (https://savepoint-api.vercel.app/api) e `savepoint-web` (https://savepoint-hub.vercel.app), Prisma Postgres + Vercel Blob, deploy automático a cada push na `main`.
+- [x] **Deploy na Vercel** (ver `DEPLOY.md`): `savepoint-api` (https://savepoint-api.vercel.app/api) e `savepoint-web` (https://savepoint-hub.vercel.app), Neon (Postgres) + Vercel Blob, deploy automático a cada push na `main`.
 - [ ] Acesso pelo celular físico: exige `portproxy` + regra de firewall no Windows (WSL2) — ver histórico/README; rede da empresa pode bloquear.
