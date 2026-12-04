@@ -126,7 +126,7 @@ export class CatalogService {
       },
     });
     // Baixa as imagens para o armazenamento local (não depender do CDN externo).
-    if (opts.media ?? true) await this.enrichGame(slug).catch(() => undefined);
+    if (opts.media ?? true) await this.enrichGame(slug, { fresh: true }).catch(() => undefined);
     // Sinopse em português, app id da Steam e tempo médio (opcional: nunca impede a importação).
     if (opts.details ?? true) await this.details.enrich({ gameIds: [created.id] }).catch(() => undefined);
     return { slug, status: 'created' };
@@ -180,7 +180,7 @@ export class CatalogService {
       },
     });
     // Capa (a RAWG não tem capa vertical) e banner copiados para o nosso armazenamento.
-    await this.enrichGame(slug).catch(() => undefined);
+    await this.enrichGame(slug, { fresh: true }).catch(() => undefined);
     await this.details.enrich({ gameIds: [created.id] }).catch(() => undefined);
     return { slug, status: 'created' };
   }
@@ -199,8 +199,14 @@ export class CatalogService {
   /**
    * Enriquece um jogo com capa/banner: tenta as fontes em ordem, baixa as imagens para
    * o armazenamento local e grava IDs externos. Textos locais (sinopses PT-BR) são mantidos.
+   *
+   * `fresh`: jogo recém-criado, que ainda não tem arquivo salvo — pula a busca por imagens já
+   * existentes (no Blob são 2 `list()` por jogo, que contam no limite mensal de operações).
    */
-  async enrichGame(slug: string, opts: { force?: boolean; patient?: boolean } = {}): Promise<EnrichResult> {
+  async enrichGame(
+    slug: string,
+    opts: { force?: boolean; patient?: boolean; fresh?: boolean } = {},
+  ): Promise<EnrichResult> {
     const g = await this.prisma.game.findUnique({
       where: { slug },
       select: {
@@ -218,8 +224,10 @@ export class CatalogService {
 
     // 1) Arquivos já baixados antes (ex.: depois de um db:reset) — sem rede.
     if (!opts.force) {
-      cover ??= await this.media.existing('covers', g.slug);
-      backdrop ??= await this.media.existing('backdrops', g.slug);
+      if (!opts.fresh) {
+        cover ??= await this.media.existing('covers', g.slug);
+        backdrop ??= await this.media.existing('backdrops', g.slug);
+      }
       // Produção (Blob): reaproveita as imagens já baixadas no disco local, sem consultar fontes externas.
       cover ??= await this.media.uploadFromDisk('covers', g.slug);
       backdrop ??= await this.media.uploadFromDisk('backdrops', g.slug);
