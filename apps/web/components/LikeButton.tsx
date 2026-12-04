@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { toggleReviewLikeAction } from '@/app/actions';
+import { toggleCheckpointLikeAction, toggleReviewLikeAction } from '@/app/actions';
 import { Icon } from './Icon';
 
 export function LikeButton({
@@ -9,11 +9,14 @@ export function LikeButton({
   initialLiked,
   initialCount,
   enabled,
+  target = 'review',
 }: {
   logId: string;
   initialLiked: boolean;
   initialCount: number;
   enabled: boolean;
+  /** O que está sendo curtido: review (id do save) ou checkpoint. */
+  target?: 'review' | 'checkpoint';
 }) {
   const [state, setState] = useState({ liked: initialLiked, count: initialCount });
   const [pending, start] = useTransition();
@@ -34,14 +37,14 @@ export function LikeButton({
       className={`like-btn ${state.liked ? 'on' : ''}`}
       disabled={pending}
       aria-pressed={state.liked}
-      aria-label={`${state.liked ? 'Descurtir' : 'Curtir'} review (${label})`}
+      aria-label={`${state.liked ? 'Descurtir' : 'Curtir'} ${target} (${label})`}
       title={label}
       onClick={() => {
         const prev = state;
         // Atualização otimista: a UI responde na hora, o servidor confirma depois.
         setState({ liked: !prev.liked, count: prev.count + (prev.liked ? -1 : 1) });
         start(async () => {
-          const res = await toggleReviewLikeAction(logId);
+          const res = await (target === 'checkpoint' ? toggleCheckpointLikeAction : toggleReviewLikeAction)(logId);
           if (res.ok) setState({ liked: res.data.liked, count: res.data.likeCount });
           else setState(prev);
         });

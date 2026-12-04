@@ -1,8 +1,8 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { checkpointSchema, type CheckpointView } from '@savepoint/shared';
+import { checkpointSchema, type CheckpointDetail, type CheckpointView, type ReviewComment } from '@savepoint/shared';
 import type { z } from 'zod';
 import { JourneyService } from '../core/journey.service';
-import { checkpointSelect, fromDateString, toCheckpointView, visibleCheckpoints } from '../core/mappers';
+import { checkpointSelect, fromDateString, toCheckpointView, userSummarySelect, visibleCheckpoints } from '../core/mappers';
 import { PrismaService } from '../core/prisma.service';
 import { StatsService } from '../core/stats.service';
 
@@ -87,13 +87,87 @@ export class LogsService {
     return toCheckpointView(created);
   }
 
-  async get(id: string, viewerId?: string): Promise<CheckpointView> {
+  /** Página do checkpoint: o checkpoint, curtidas/respostas e a linha do tempo do save. */
+  async get(id: string, viewerId?: string): Promise<CheckpointDetail> {
     const row = await this.prisma.logEntry.findFirst({
       where: { id, ...visibleCheckpoints(viewerId) },
-      select: checkpointSelect,
+      select: { ...checkpointSelect, saveId: true },
     });
     if (!row) throw new NotFoundException('Checkpoint não encontrado');
-    return toCheckpointView(row);
+    const [timeline, likeCount, commentCount, viewerLike] = await Promise.all([
+      this.prisma.logEntry.findMany({
+        where: { saveId: row.saveId, ...visibleCheckpoints(viewerId) },
+        orderBy: [{ playedOn: 'asc' }, { createdAt: 'asc' }],
+        take: 100,
+        select: checkpointSelect,
+      }),
+      this.prisma.checkpointLike.count({ where: { logId: id } }),
+      this.prisma.checkpointComment.count({ where: { logId: id } }),
+      viewerId ? this.prisma.checkpointLike.findUnique({ where: { userId_logId: { userId: viewerId, logId: id } } }) : null,
+    ]);
+    return {
+      ...toCheckpointView(row),
+      likeCount,
+      viewerLiked: Boolean(viewerLike),
+      commentCount,
+      timeline: timeline.map(toCheckpointView),
+    };
+  }
+
+  // ─── Curtidas e respostas (mesmas regras das reviews) ─────────────────────
+  // Só em checkpoints que a pessoa pode ver: privado é só do dono.
+
+  private async visible(id: string, viewerId?: string) {
+    const row = await this.prisma.logEntry.findFirst({ where: { id, ...visibleCheckpoints(viewerId) }, select: { userId: true } });
+    if (!row) throw new NotFoundException('Checkpoint não encontrado');
+    return row;
+  }
+
+  async toggleLike(userId: string, logId: string) {
+    await this.visible(logId, userId);
+    const key = { userId_logId: { userId, logId } };
+    const existing = await this.prisma.checkpointLike.findUnique({ where: key });
+    if (existing) await this.prisma.checkpointLike.delete({ where: key });
+    else await this.prisma.checkpointLike.create({ data: { userId, logId } });
+    const likeCount = await this.prisma.checkpointLike.count({ where: { logId } });
+    return { liked: !existing, likeCount };
+  }
+
+  async comments(logId: string, viewerId?: string): Promise<ReviewComment[]> {
+    const log = await this.visible(logId, viewerId);
+    const rows = await this.prisma.checkpointComment.findMany({
+      where: { logId },
+      orderBy: { createdAt: 'asc' },
+      take: 200,
+      select: { id: true, body: true, createdAt: true, userId: true, user: { select: userSummarySelect } },
+    });
+    return rows.map((c) => ({
+      id: c.id,
+      body: c.body,
+      createdAt: c.createdAt.toISOString(),
+      user: c.user,
+      canDelete: Boolean(viewerId) && (c.userId === viewerId || log.userId === viewerId),
+    }));
+  }
+
+  async addComment(userId: string, logId: string, body: string): Promise<ReviewComment> {
+    await this.visible(logId, userId);
+    const c = await this.prisma.checkpointComment.create({
+      data: { logId, userId, body },
+      select: { id: true, body: true, createdAt: true, user: { select: userSummarySelect } },
+    });
+    return { ...c, createdAt: c.createdAt.toISOString(), canDelete: true };
+  }
+
+  /** Autor da resposta ou dono do checkpoint podem apagar. */
+  async removeComment(userId: string, commentId: string) {
+    const c = await this.prisma.checkpointComment.findUnique({
+      where: { id: commentId },
+      select: { userId: true, log: { select: { userId: true } } },
+    });
+    if (!c) throw new NotFoundException('Resposta não encontrada');
+    if (c.userId !== userId && c.log.userId !== userId) throw new ForbiddenException();
+    await this.prisma.checkpointComment.delete({ where: { id: commentId } });
   }
 
   /** Mostrar/esconder um checkpoint dos outros. */

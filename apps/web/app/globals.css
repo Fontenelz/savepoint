@@ -1299,6 +1299,110 @@ a.chip:hover {
   color: var(--st-paused);
 }
 
+/* Página do checkpoint */
+.checkpoint-meta {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.checkpoint-review-link {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.checkpoint-review-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+}
+
+/* Linha do tempo do save: um ponto por checkpoint, ligados por uma linha */
+.cp-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a anotação longa não alarga a página */
+}
+
+.cp-timeline li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.cp-timeline li::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+.cp-timeline li:first-child::before {
+  top: 50%;
+}
+
+.cp-timeline li:last-child::before {
+  bottom: 50%;
+}
+
+.cp-timeline li::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 2px solid var(--line-2);
+}
+
+.cp-timeline li.current::after {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.cp-timeline a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+}
+
+.cp-timeline a:hover,
+.cp-timeline li.current a {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.cp-timeline-date {
+  flex: none;
+  width: 84px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cp-timeline-body {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.cp-timeline-note {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
 .review-foot {
   margin-top: 10px;
   display: flex;
@@ -4480,6 +4584,10 @@ html.nav-pending a {
   font-size: 12px;
   color: var(--text-2);
   white-space: nowrap;
+}
+
+.diary a.diary-kind:hover {
+  color: var(--accent);
 }
 
 @media (max-width: 760px) {

@@ -4,7 +4,7 @@ import { Empty, Pagination, Stars } from '@/components/bits';
 import { GameCover } from '@/components/GameCover';
 import { Icon } from '@/components/Icon';
 import { api } from '@/lib/api';
-import { monthLabel } from '@/lib/format';
+import { checkpointPath, monthLabel } from '@/lib/format';
 import { checkpointLabel, checkpointRating } from '@/lib/journey';
 
 /** Diário no estilo "tabela por mês": cada linha é um checkpoint, agrupado pelo mês em que foi jogado. */
@@ -76,10 +76,10 @@ export default async function DiaryPage({
                     ))}
                 </td>
                 <td>
-                  <span className="diary-kind">
+                  <Link href={checkpointPath(log)} className="diary-kind" title="Abrir checkpoint">
                     {checkpointLabel(log)}
                     {log.save.number > 1 && log.kind !== 'STARTED' && <small> · Save {log.save.number}</small>}
-                  </span>
+                  </Link>
                   <Stars rating={checkpointRating(log)} />
                 </td>
                 <td className="hide-sm muted">{log.platform ?? '—'}</td>

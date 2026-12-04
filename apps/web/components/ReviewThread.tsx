@@ -2,48 +2,73 @@
 
 import type { ReviewComment } from '@savepoint/shared';
 import Link from 'next/link';
-import { useRef, useState, useTransition } from 'react';
-import { addCommentAction, deleteCommentAction, getCommentsAction } from '@/app/actions';
+import { useEffect, useRef, useState, useTransition } from 'react';
+import {
+  addCheckpointCommentAction,
+  addCommentAction,
+  deleteCheckpointCommentAction,
+  deleteCommentAction,
+  getCheckpointCommentsAction,
+  getCommentsAction,
+} from '@/app/actions';
+
+const ACTIONS = {
+  review: { get: getCommentsAction, add: addCommentAction, remove: deleteCommentAction },
+  checkpoint: { get: getCheckpointCommentsAction, add: addCheckpointCommentAction, remove: deleteCheckpointCommentAction },
+};
 import { relativeTime } from '@/lib/format';
 import { Avatar } from './bits';
 import { Icon } from './Icon';
 
 /**
- * Botão "respostas" + conversa da review. As respostas só são carregadas
- * quando a pessoa abre a conversa (não pesa nas listagens).
+ * Botão "respostas" + conversa da review ou do checkpoint. As respostas só são carregadas
+ * quando a pessoa abre a conversa (não pesa nas listagens). `defaultOpen`: já aberta (página do item).
  */
 export function ReviewThread({
   logId,
   initialCount,
   canReply,
   children,
+  target = 'review',
+  defaultOpen = false,
 }: {
   logId: string;
   initialCount: number;
   canReply: boolean;
+  target?: 'review' | 'checkpoint';
+  defaultOpen?: boolean;
   /** Itens do rodapé (curtir, data...) exibidos ao lado do botão. */
   children?: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [comments, setComments] = useState<ReviewComment[] | null>(null);
   const [count, setCount] = useState(initialCount);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const input = useRef<HTMLTextAreaElement>(null);
+  const actions = ACTIONS[target];
+
+  function load() {
+    start(async () => {
+      const res = await actions.get(logId);
+      if (res.ok) {
+        setComments(res.data);
+        setCount(res.data.length);
+      } else setError(res.error);
+    });
+  }
+
+  // Página do item: a conversa já vem aberta (carrega ao montar, sem roubar o foco).
+  useEffect(() => {
+    if (defaultOpen) load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function toggle() {
     const next = !open;
     setOpen(next);
-    if (next && comments === null) {
-      start(async () => {
-        const res = await getCommentsAction(logId);
-        if (res.ok) {
-          setComments(res.data);
-          setCount(res.data.length);
-        } else setError(res.error);
-      });
-    }
+    if (next && comments === null) load();
     if (next) setTimeout(() => input.current?.focus(), 50);
   }
 
@@ -53,7 +78,7 @@ export function ReviewThread({
     if (!body) return;
     setError(null);
     start(async () => {
-      const res = await addCommentAction(logId, body);
+      const res = await actions.add(logId, body);
       if (!res.ok) return setError(res.error);
       setComments((c) => [...(c ?? []), res.data]);
       setCount((n) => n + 1);
@@ -64,7 +89,7 @@ export function ReviewThread({
   function remove(id: string) {
     if (!confirm('Apagar esta resposta?')) return;
     start(async () => {
-      const res = await deleteCommentAction(id);
+      const res = await actions.remove(id);
       if (!res.ok) return setError(res.error);
       setComments((c) => (c ?? []).filter((x) => x.id !== id));
       setCount((n) => n - 1);

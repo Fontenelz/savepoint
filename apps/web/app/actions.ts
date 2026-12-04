@@ -154,6 +154,24 @@ export async function deleteCommentAction(commentId: string) {
   return run(() => api(`/saves/comments/${commentId}`, { method: 'DELETE' }));
 }
 
+// Curtidas e respostas em checkpoints (mesmo formato das reviews).
+
+export async function toggleCheckpointLikeAction(logId: string) {
+  return run(() => api<{ liked: boolean; likeCount: number }>(`/logs/${logId}/like`, { method: 'POST' }));
+}
+
+export async function getCheckpointCommentsAction(logId: string) {
+  return run(() => api<ReviewComment[]>(`/logs/${logId}/comments`));
+}
+
+export async function addCheckpointCommentAction(logId: string, body: string) {
+  return run(() => api<ReviewComment>(`/logs/${logId}/comments`, { method: 'POST', json: { body } }));
+}
+
+export async function deleteCheckpointCommentAction(commentId: string) {
+  return run(() => api(`/logs/comments/${commentId}`, { method: 'DELETE' }));
+}
+
 // ─── Social ──────────────────────────────────────────────────────────────────
 
 export async function followAction(username: string, follow: boolean) {
