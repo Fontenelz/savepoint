@@ -7,7 +7,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import type { AuthResponse, GoogleAuthResponse, LoginInput, RegisterInput, Viewer } from '@savepoint/shared';
+import { FINISHED_STATUSES, type AuthResponse, type GoogleAuthResponse, type LoginInput, type RegisterInput, type Viewer } from '@savepoint/shared';
 import { compare, hash } from 'bcryptjs';
 import { applyAccountProfile } from '../core/account-profile';
 import { PrismaService } from '../core/prisma.service';
@@ -114,11 +114,28 @@ export class AuthService {
   async me(userId: string): Promise<Viewer> {
     const row = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { ...viewerSelect, steamId: true, googleId: true },
+      select: {
+        ...viewerSelect,
+        steamId: true,
+        googleId: true,
+        // Contadores do menu lateral, na mesma consulta (o /auth/me roda em toda página).
+        _count: {
+          select: {
+            following: true,
+            followers: true,
+            library: { where: { status: { in: FINISHED_STATUSES } } },
+          },
+        },
+      },
     });
     if (!row) throw new NotFoundException('Usuário não encontrado');
-    const { steamId, googleId, ...user } = row;
-    return { ...user, steamLinked: Boolean(steamId), googleLinked: Boolean(googleId) };
+    const { steamId, googleId, _count, ...user } = row;
+    return {
+      ...user,
+      steamLinked: Boolean(steamId),
+      googleLinked: Boolean(googleId),
+      counts: { following: _count.following, followers: _count.followers, completed: _count.library },
+    };
   }
 
   private async assertNotThrottled(key: string) {

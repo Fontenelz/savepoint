@@ -240,6 +240,192 @@ p {
   color: var(--faint);
 }
 
+/* Menu lateral do celular (estilo app do X): só no celular (ver @media max-width 760px) */
+.drawer {
+  display: none;
+}
+
+.drawer-trigger {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(0 0 0 / 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.drawer.open .drawer-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer-panel {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 61;
+  width: min(82vw, 320px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: max(20px, env(safe-area-inset-top)) 0 max(16px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  box-shadow: 20px 0 40px rgb(0 0 0 / 0.5);
+  transform: translateX(-105%);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.drawer.open .drawer-panel {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-panel,
+  .drawer-backdrop {
+    transition: none;
+  }
+}
+
+.drawer-profile {
+  display: grid;
+  gap: 2px;
+  padding: 0 20px 14px;
+  color: var(--text);
+}
+
+.drawer-profile .avatar {
+  margin-bottom: 10px;
+}
+
+.drawer-profile strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.drawer-handle {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.drawer-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.drawer-counts b {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.drawer-guest {
+  display: grid;
+  gap: 6px;
+  padding: 0 20px 14px;
+}
+
+.drawer-guest p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.drawer-guest-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.drawer-search {
+  position: relative;
+  margin: 0 16px 6px;
+}
+
+.drawer-search input {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px 0 40px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  font-size: 16px; /* 16px: o iOS não dá zoom ao focar */
+}
+
+.drawer-search input:focus {
+  border-color: var(--line-2);
+  outline: none;
+}
+
+.drawer-search svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--faint);
+}
+
+.drawer-section {
+  display: grid;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.drawer-section a,
+.drawer-section button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 11px 20px;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+}
+
+.drawer-section a:active,
+.drawer-section button:active {
+  background: var(--surface);
+}
+
+.drawer-section a[aria-current="page"] {
+  color: var(--accent);
+}
+
+.drawer-logout {
+  margin-top: auto;
+}
+
+.drawer-logout button {
+  color: var(--text-2);
+}
+
 .header-user {
   display: flex;
   align-items: center;
@@ -2763,6 +2949,19 @@ a.chip:hover {
   .nav,
   .header-search {
     display: none;
+  }
+
+  .drawer {
+    display: block;
+  }
+
+  /* No celular, a foto de perfil e o menu do usuário ficam no menu lateral (à esquerda). */
+  .header-user .menu {
+    display: none;
+  }
+
+  .site-header .shell {
+    gap: 10px;
   }
 
   .header-user {
