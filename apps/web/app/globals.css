@@ -4856,7 +4856,10 @@ html:has(.sheet[open]) {
 }
 
 .feed-card {
-  padding: 14px 12px 0;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 64px;
+  gap: 12px;
+  padding: 14px 12px 4px;
   margin: 0 -12px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
@@ -4869,29 +4872,107 @@ html:has(.sheet[open]) {
   }
 }
 
-/* O card de review/checkpoint dentro do card do feed não tem borda própria */
-.feed-card .review {
-  padding-top: 8px;
-  border-bottom: 0;
+.fc-avatar {
+  align-self: start;
 }
 
-.feed-card-kind {
-  display: flex;
-  align-items: center;
+.fc-body {
+  display: grid;
   gap: 6px;
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.02em;
+  min-width: 0;
 }
 
-.feed-card-kind a:hover {
+.fc-head {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 0;
+  min-width: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.fc-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
   color: var(--text);
+}
+
+.fc-name:hover,
+.fc-time:hover {
   text-decoration: underline;
 }
 
-.feed-card-verb {
-  margin: 6px 0 0;
+.fc-handle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.fc-time {
+  flex: none;
+}
+
+.fc-kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.fc-extra {
+  font-size: 12px;
+}
+
+.fc-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  /* Texto longo fica cortado no feed; a página do item mostra inteiro. */
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fc-verb {
+  color: var(--text-2);
+}
+
+.feed-card .spoiler summary {
   font-size: 14px;
+}
+
+.feed-card .review-foot {
+  margin-top: 0;
+}
+
+/* Jogo à direita: capa + título */
+.fc-game {
+  align-self: start;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fc-game span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--muted);
+  text-align: center;
+}
+
+.fc-game:hover span {
+  color: var(--text);
 }
 
 .feed-end {
@@ -4913,9 +4994,10 @@ html:has(.sheet[open]) {
   }
 
   .feed-card {
+    grid-template-columns: 40px minmax(0, 1fr) 52px;
+    gap: 10px;
     margin: 0 calc(var(--gutter) * -1);
-    padding: 12px var(--gutter) 0;
-    border-radius: 0;
+    padding: 12px var(--gutter) 2px;
   }
 }
 
