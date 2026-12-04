@@ -280,21 +280,6 @@ export class UsersService {
   }
 
   /** Atividade de quem a pessoa segue: checkpoints públicos. */
-  async feed(viewerId: string, page: number): Promise<Paginated<CheckpointView>> {
-    const pageSize = 30;
-    const where: Prisma.LogEntryWhereInput = { isPublic: true, user: { followers: { some: { followerId: viewerId } } } };
-    const [rows, total] = await Promise.all([
-      this.prisma.logEntry.findMany({
-        where,
-        orderBy: [{ playedOn: 'desc' }, { createdAt: 'desc' }],
-        select: checkpointSelect,
-        ...paginate(page, pageSize),
-      }),
-      this.prisma.logEntry.count({ where }),
-    ]);
-    return paged(rows.map(toCheckpointView), total, page, pageSize);
-  }
-
   /**
    * Carrossel "Atividade recente": um card por jogo (o checkpoint mais recente), até 18; o histórico
    * fica no diário. Em SQL com DISTINCT ON: o `distinct` do Prisma busca TODOS os checkpoints da pessoa

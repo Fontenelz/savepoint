@@ -90,7 +90,7 @@ export default async function HomePage() {
 
         {viewer && friends.length > 0 && (
           <section className="section">
-            <SectionHead title="Novidades dos amigos" href="/activity" link="Toda a atividade" />
+            <SectionHead title="Novidades dos amigos" href="/feed?tab=following" link="Ver no feed" />
             <div className="row-posters">
               {friends.slice(0, 6).map((log) => (
                 <Poster key={log.id} game={log.game}>

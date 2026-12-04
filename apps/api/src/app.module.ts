@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { CoreModule } from './core/core.module';
+import { FeedModule } from './feed/feed.module';
 import { GamesModule } from './games/games.module';
 import { LibraryModule } from './library/library.module';
 import { ListsModule } from './lists/lists.module';
@@ -27,6 +28,7 @@ class HealthController {
     GamesModule,
     LibraryModule,
     LogsModule,
+    FeedModule,
     SavesModule,
     ListsModule,
     UsersModule,

@@ -12,6 +12,7 @@ import { Slider } from '@/components/Slider';
 import { api, apiOrNotFound } from '@/lib/api';
 import { plural } from '@/lib/format';
 import { getViewer } from '@/lib/session';
+import { toUserSummary } from '@/lib/user';
 import { SITE_URL, metaDescription, publicPageMeta } from '@/lib/site';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -303,7 +304,7 @@ export default async function GamePage({ params }: Props) {
             initialSave={game.viewerSave}
             endlessHint={game.endlessHint}
             loggedIn={Boolean(viewer)}
-            viewer={viewer}
+            viewer={toUserSummary(viewer)}
             myLists={myLists.map((l) => ({ id: l.id, title: l.title }))}
           />
 

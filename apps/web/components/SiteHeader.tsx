@@ -17,7 +17,9 @@ export function Logo() {
   );
 }
 
-export function SiteHeader({ viewer }: { viewer: Viewer | null }) {
+export function SiteHeader({ viewer: full }: { viewer: Viewer | null }) {
+  // Os menus são componentes cliente: o e-mail não precisa ir para o navegador.
+  const viewer = full ? (({ email: _email, ...rest }) => rest)(full) : null;
   return (
     <header className="site-header">
       <div className="shell">
@@ -27,7 +29,7 @@ export function SiteHeader({ viewer }: { viewer: Viewer | null }) {
           <Link href="/games">Jogos</Link>
           <Link href="/ranking">Ranking</Link>
           <Link href="/lists">Listas</Link>
-          {viewer && <Link href="/activity">Atividade</Link>}
+          {viewer && <Link href="/feed">Feed</Link>}
         </nav>
         <form action="/games" className="header-search" role="search">
           <Icon name="search" size={14} />
