@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Avatar, Histogram, ListCard, Poster, SectionHead, ShelfBar, Stars } from '@/components/bits';
 import { GameActions, OpenLogButton } from '@/components/GameActions';
+import { FallbackImg } from '@/components/FallbackImg';
 import { GameCover } from '@/components/GameCover';
 import { GameTopBar } from '@/components/GameTopBar';
 import { Icon, STATUS_COLOR } from '@/components/Icon';
@@ -85,8 +86,17 @@ export default async function GamePage({ params }: Props) {
       <GameTopBar />
       <div className={`backdrop ${game.backdropUrl ? 'has-art' : ''}`} aria-hidden>
         {game.backdropUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="backdrop-img" src={game.backdropUrl} alt="" />
+          // Banner fora do ar: mesmo fundo de quando não há banner (capa desfocada).
+          <FallbackImg
+            className="backdrop-img"
+            src={game.backdropUrl}
+            alt=""
+            fallback={
+              <div className="backdrop-art">
+                <GameCover game={game} />
+              </div>
+            }
+          />
         ) : (
           <div className="backdrop-art">
             <GameCover game={game} />
