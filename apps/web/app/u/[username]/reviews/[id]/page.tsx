@@ -3,12 +3,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { Review } from '@/components/Review';
+import { BackBar } from '@/components/BackBar';
+import { Avatar, Stars } from '@/components/bits';
+import { GameCover } from '@/components/GameCover';
+import { Icon, STATUS_COLOR, STATUS_ICON } from '@/components/Icon';
+import { LikeButton } from '@/components/LikeButton';
+import { ReviewThread } from '@/components/ReviewThread';
 import { ShareButton } from '@/components/ShareButton';
 import { StoryButton } from '@/components/StoryButton';
 import { apiOrNotFound } from '@/lib/api';
-import { reviewPath } from '@/lib/format';
+import { reviewPath, shortDate } from '@/lib/format';
 import { getViewer } from '@/lib/session';
+import { toUserSummary } from '@/lib/user';
 import { metaDescription, publicPageMeta } from '@/lib/site';
 
 type Props = { params: Promise<{ username: string; id: string }> };
@@ -36,24 +42,93 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/**
+ * Página da review no formato de um post do X (mesmo formato da página do checkpoint):
+ * barra com ← voltar, autor, review, jogo como cartão anexado, data, ações e respostas.
+ */
 export default async function ReviewPage({ params }: Props) {
   const { username, id } = await params;
   const [review, viewer] = await Promise.all([getReview(id), getViewer()]);
-  // A review precisa ser de quem está na URL (o layout do perfil já carrega essa pessoa).
+  // A review precisa ser de quem está na URL.
   if (review.user.username !== username) notFound();
+  const status = review.save.status;
+  const profile = `/u/${review.user.username}`;
+  const path = reviewPath(review);
 
   return (
-    <section className="section" style={{ maxWidth: 780 }}>
-      <Review log={review} canLike={Boolean(viewer)} />
-      <p className="muted" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, fontSize: 13 }}>
-        <ShareButton path={reviewPath(review)} title={`Review de ${review.game.title} por ${review.user.displayName}`} />
-        <StoryButton path={`${reviewPath(review)}/story`} fileName={`savepoint-${review.game.slug}.png`} />
-        <span>
-        <Link href={`/u/${review.user.username}/reviews`}>Todas as reviews de {review.user.displayName}</Link>
-        {' · '}
-        <Link href={`/games/${review.game.slug}`}>Página de {review.game.title}</Link>
-        </span>
+    <div className="shell post-shell">
+      <BackBar title="Review" fallback={`${profile}/reviews`} />
+
+      <article className="post">
+        <header className="post-author">
+          <Link href={profile}>
+            <Avatar user={review.user} size={44} />
+          </Link>
+          <Link href={profile} className="post-author-name">
+            <strong>{review.user.displayName}</strong>
+            <span className="muted">@{review.user.username}</span>
+          </Link>
+          {/* Status, save e nota no canto, alinhados à direita (como o "⋯" do X) */}
+          <div className="post-action">
+            <span className="tag" style={{ color: STATUS_COLOR[status] }}>
+              <Icon name={STATUS_ICON[status]} size={12} /> {PLAY_STATUS_LABEL[status]}
+            </span>
+            {review.save.number > 1 && (
+              <span className="tag" title="Rejogou: esta é a avaliação de uma nova jornada">
+                <Icon name="save" size={12} /> Save {review.save.number}
+              </span>
+            )}
+            <Stars rating={review.rating} />
+            {review.liked && <Icon name="heart" size={14} fill className="heart" />}
+          </div>
+        </header>
+
+
+        {review.review &&
+          (review.spoiler ? (
+            <details className="spoiler">
+              <summary>Esta review contém spoilers — mostrar mesmo assim</summary>
+              <p className="post-text">{review.review}</p>
+            </details>
+          ) : (
+            <p className="post-text">{review.review}</p>
+          ))}
+
+        {/* O jogo como "cartão anexado", como uma prévia de link no X */}
+        <Link href={`/games/${review.game.slug}`} className="post-game">
+          <GameCover game={review.game} />
+          <span>
+            <strong>{review.game.title}</strong>
+            <span className="muted">{[review.game.releaseYear, review.game.developer].filter(Boolean).join(' · ')}</span>
+            <span className="muted">
+              Save {review.save.number} · {PLAY_STATUS_LABEL[status]}
+            </span>
+          </span>
+        </Link>
+
+        <p className="post-meta muted">
+          <time dateTime={review.save.endedAt ?? review.createdAt}>{shortDate(review.save.endedAt ?? review.createdAt)}</time>
+          {review.platform && ` · ${review.platform}`}
+          {review.hours != null && ` · ${Math.round(review.hours)}h jogadas`}
+        </p>
+
+        <div className="post-actions">
+          <ReviewThread logId={review.id} initialCount={review.commentCount} canReply={Boolean(viewer)} defaultOpen viewer={toUserSummary(viewer)} replyTo={review.user.username}>
+            <LikeButton
+              logId={review.id}
+              initialLiked={review.viewerLiked}
+              initialCount={review.likeCount}
+              enabled={Boolean(viewer)}
+            />
+            <ShareButton path={path} title={`Review de ${review.game.title} por ${review.user.displayName}`} compact />
+            <StoryButton path={`${path}/story`} fileName={`savepoint-${review.game.slug}.png`} />
+          </ReviewThread>
+        </div>
+      </article>
+
+      <p className="post-more muted">
+        <Link href={`${profile}/reviews`}>Todas as reviews de {review.user.displayName}</Link>
       </p>
-    </section>
+    </div>
   );
 }

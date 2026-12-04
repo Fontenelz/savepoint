@@ -1299,6 +1299,92 @@ a.chip:hover {
   color: var(--st-paused);
 }
 
+/* Linha do tempo do save: um ponto por checkpoint, ligados por uma linha */
+.cp-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a anotação longa não alarga a página */
+}
+
+.cp-timeline li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.cp-timeline li::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+.cp-timeline li:first-child::before {
+  top: 50%;
+}
+
+.cp-timeline li:last-child::before {
+  bottom: 50%;
+}
+
+.cp-timeline li::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 2px solid var(--line-2);
+}
+
+.cp-timeline li.current::after {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.cp-timeline a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+}
+
+.cp-timeline a:hover,
+.cp-timeline li.current a {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.cp-timeline-date {
+  flex: none;
+  width: 84px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cp-timeline-body {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.cp-timeline-note {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
 .review-foot {
   margin-top: 10px;
   display: flex;
@@ -3893,14 +3979,118 @@ a.chip:hover {
   font-size: 13px;
 }
 
-.thread-form {
+/* Caixa de resposta no estilo do X: uma linha que expande ao tocar */
+.reply-box {
   display: grid;
-  gap: 8px;
-  justify-items: end;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
 }
 
-.thread-form .textarea {
+.reply-box:not(:has(.avatar)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.reply-box.expanded {
+  align-items: start;
+}
+
+.reply-box-main {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.reply-box textarea {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  resize: none;
+  overflow: hidden;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--text);
+  outline: none;
+}
+
+.reply-box.expanded textarea {
   min-height: 64px;
+}
+
+.reply-box textarea::placeholder {
+  color: var(--faint);
+}
+
+.reply-box-to {
+  margin: 0;
+  font-size: 14px;
+}
+
+.reply-box-to a {
+  color: var(--accent);
+}
+
+.reply-box-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.reply-box-send {
+  border-radius: 999px;
+  padding-inline: 16px;
+}
+
+.reply-box-send:disabled {
+  opacity: 0.45;
+}
+
+/* Conversa na página do item (post): sem a linha lateral; respostas como mini-posts */
+.thread--page {
+  margin-top: 0;
+  padding: 12px 0 0;
+  border-left: 0;
+  gap: 0;
+}
+
+.thread--page .reply-box {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.thread--page .thread-list {
+  gap: 0;
+}
+
+.thread--page .thread-item {
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.thread--page .thread-meta {
+  font-size: 14px;
+}
+
+.thread--page .thread-meta a {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.thread--page .thread-handle {
+  color: var(--muted);
+}
+
+.thread--page .thread-body {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.thread--page > .thread-empty {
+  padding: 12px 0;
 }
 
 /* ==========================================================================
@@ -4482,6 +4672,10 @@ html.nav-pending a {
   white-space: nowrap;
 }
 
+.diary a.diary-kind:hover {
+  color: var(--accent);
+}
+
 @media (max-width: 760px) {
   .diary th.c-rating {
     width: 88px;
@@ -4747,4 +4941,171 @@ html:has(.sheet[open]) {
   color: var(--text);
   font-size: 16px;
   font-weight: 700;
+}
+
+/* ==========================================================================
+   Página de item no formato de post (estilo X): checkpoint
+   ========================================================================== */
+.post-shell {
+  max-width: 680px;
+}
+
+.back-bar {
+  position: sticky;
+  top: 61px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 54px;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 0 var(--gutter);
+  background: rgb(13 14 18 / 0.88);
+  backdrop-filter: blur(10px);
+}
+
+.back-bar h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.back-bar-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+}
+
+.back-bar-btn:hover {
+  background: var(--surface);
+}
+
+.post {
+  display: grid;
+  gap: 12px;
+  padding: 12px 0 0;
+}
+
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.post-author-name {
+  display: grid;
+  flex: 0 1 auto;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.post-author-name strong,
+.post-author-name .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-author-name strong {
+  color: var(--text);
+  font-size: 16px;
+}
+
+.post-author-name:hover strong {
+  text-decoration: underline;
+}
+
+.post-author-name .muted {
+  font-size: 14px;
+}
+
+.post-author .post-action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px 8px;
+  /* Ocupa só o espaço que sobra ao lado do nome (que tem prioridade) e quebra de linha se precisar */
+  flex: 1 1 0;
+  margin-left: auto;
+  padding-top: 4px;
+  min-width: 0;
+}
+
+.post-text {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.post .spoiler .post-text {
+  margin-top: 8px;
+}
+
+/* Jogo como cartão anexado */
+.post-game {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--text-2);
+  transition: background 0.15s;
+}
+
+.post-game:hover {
+  background: var(--surface);
+}
+
+.post-game > span {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.post-game strong {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.post-meta {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.post-review-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.post-actions .review-foot {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.post-timeline {
+  margin-top: 32px;
+}
+
+.post-more {
+  margin: 20px 0 0;
+  font-size: 13px;
 }

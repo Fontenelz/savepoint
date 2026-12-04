@@ -38,3 +38,8 @@ export function plural(n: number, one: string, many: string) {
 export function reviewPath(r: { id: string; user: { username: string } }) {
   return `/u/${r.user.username}/reviews/${r.id}`;
 }
+
+/** Página de um checkpoint. */
+export function checkpointPath(cp: { id: string; user: { username: string } }) {
+  return `/u/${cp.user.username}/checkpoints/${cp.id}`;
+}

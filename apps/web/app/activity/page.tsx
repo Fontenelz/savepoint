@@ -7,7 +7,7 @@ import { FollowButton } from '@/components/FollowButton';
 import { GameCover } from '@/components/GameCover';
 import { Icon } from '@/components/Icon';
 import { api } from '@/lib/api';
-import { relativeTime, shortDate } from '@/lib/format';
+import { checkpointPath, relativeTime, shortDate } from '@/lib/format';
 import { checkpointRating, checkpointVerb } from '@/lib/journey';
 import { getViewer } from '@/lib/session';
 
@@ -54,7 +54,9 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
                     {log.save.number > 1 && log.kind !== 'STARTED' && <span className="tag">Save {log.save.number}</span>}
                   </p>
                   <div className="when">
-                    {shortDate(log.playedOn)}
+                    <Link href={checkpointPath(log)} title="Abrir checkpoint">
+                      {shortDate(log.playedOn)}
+                    </Link>
                     {log.platform && ` · ${log.platform}`}
                     {log.hours != null && ` · ${Math.round(log.hours)}h`} · {relativeTime(log.createdAt)}
                   </div>

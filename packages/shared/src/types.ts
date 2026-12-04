@@ -107,6 +107,15 @@ export interface CheckpointView {
   game: GameSummary;
 }
 
+/** Página do checkpoint (GET /logs/:id): o checkpoint, curtidas/respostas e a linha do tempo do save. */
+export interface CheckpointDetail extends CheckpointView {
+  likeCount: number;
+  viewerLiked: boolean;
+  commentCount: number;
+  /** Checkpoints do mesmo save que quem vê pode ver, do mais antigo ao mais recente (inclui este). */
+  timeline: CheckpointView[];
+}
+
 /** Review = avaliação de um save fechado. O id é o do save. */
 export interface ReviewView {
   id: string;
@@ -139,7 +148,7 @@ export interface ReviewComment {
   body: string;
   createdAt: string;
   user: UserSummary;
-  /** O usuário logado pode apagar (autor da resposta ou dono da review). */
+  /** O usuário logado pode apagar (autor da resposta ou dono da review/checkpoint). */
   canDelete: boolean;
 }
 

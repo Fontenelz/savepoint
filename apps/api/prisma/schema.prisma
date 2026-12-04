@@ -54,56 +54,58 @@ model User {
   steamLinkedAt DateTime?
   steamSyncedAt DateTime?
 
-  library      UserGame[]
-  logs         LogEntry[]
-  saves        Save[]
-  lists        GameList[]
-  reviewLikes  ReviewLike[]
-  comments     ReviewComment[]
-  following    Follow[]   @relation("follower")
-  followers    Follow[]   @relation("following")
-  gamesCreated Game[]     @relation("createdBy")
+  library            UserGame[]
+  logs               LogEntry[]
+  saves              Save[]
+  lists              GameList[]
+  reviewLikes        ReviewLike[]
+  comments           ReviewComment[]
+  checkpointLikes    CheckpointLike[]
+  checkpointComments CheckpointComment[]
+  following          Follow[]            @relation("follower")
+  followers          Follow[]            @relation("following")
+  gamesCreated       Game[]              @relation("createdBy")
 }
 
 model Game {
-  id          String        @id @default(cuid())
-  slug        String        @unique
-  title       String
-  summary     String?
-  releaseYear Int?
-  developer   String?
-  publisher   String?
-  coverUrl    String?
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  title            String
+  summary          String?
+  releaseYear      Int?
+  developer        String?
+  publisher        String?
+  coverUrl         String?
   /// Arte horizontal para o banner da página do jogo.
-  backdropUrl String?
+  backdropUrl      String?
   /// Vínculo com o IGDB (preenchido por importação ou pelo catalog:sync).
-  igdbId      String?       @unique
+  igdbId           String?       @unique
   /// Slug na RAWG (importação em massa; também é a chave da propriedade P9968 do Wikidata).
-  rawgId      String?       @unique
+  rawgId           String?       @unique
   /// IDs abertos descobertos via Wikidata (o Steam também habilita importar bibliotecas no futuro).
-  wikidataId  String?
-  steamAppId  String?
+  wikidataId       String?
+  steamAppId       String?
   /// Avaliações da loja da Steam: % positivas e total. Base da nota sugerida (nunca entra na média do site).
   steamScore       Int?
   steamReviewCount Int?
   /// Tempo médio para zerar (curadoria/fonte externa).
-  avgHours    Float?
+  avgHours         Float?
   /// Sugestão (não regra) de jogo sem final definido: esportes, MMO, só multijogador. Destaca "Sem fim".
-  endlessHint Boolean       @default(false)
+  endlessHint      Boolean       @default(false)
   /// Quando o catalog:enrich completou este jogo (sinopse, Steam, tempo médio). Nulo = ainda na fila:
   /// permite enriquecer um catálogo grande em lotes, retomando de onde parou.
   detailsCheckedAt DateTime?
-  source      CatalogSource @default(LOCAL)
-  externalId  String?
-  createdById String?
-  createdBy   User?         @relation("createdBy", fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt   DateTime      @default(now())
+  source           CatalogSource @default(LOCAL)
+  externalId       String?
+  createdById      String?
+  createdBy        User?         @relation("createdBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt        DateTime      @default(now())
 
   // Estatísticas desnormalizadas (atualizadas pelo StatsService)
   ratingAvg   Float?
-  ratingCount Int @default(0)
-  playerCount Int @default(0)
-  likeCount   Int @default(0)
+  ratingCount Int    @default(0)
+  playerCount Int    @default(0)
+  likeCount   Int    @default(0)
 
   genres    Genre[]
   platforms Platform[]
@@ -232,10 +234,12 @@ model LogEntry {
   liked    Boolean @default(false)
   review   String?
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  game     Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  save     Save      @relation(fields: [saveId], references: [id], onDelete: Cascade)
-  platform Platform? @relation(fields: [platformId], references: [id], onDelete: SetNull)
+  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game     Game                @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  save     Save                @relation(fields: [saveId], references: [id], onDelete: Cascade)
+  platform Platform?           @relation(fields: [platformId], references: [id], onDelete: SetNull)
+  likes    CheckpointLike[]
+  comments CheckpointComment[]
 
   @@index([userId, playedOn])
   @@index([gameId, createdAt])
@@ -256,6 +260,32 @@ model ReviewLike {
 }
 
 /// Resposta a uma review (de um save).
+/// Curtida num checkpoint (mesmo formato de ReviewLike).
+model CheckpointLike {
+  userId    String
+  logId     String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  log       LogEntry @relation(fields: [logId], references: [id], onDelete: Cascade)
+
+  @@id([userId, logId])
+  /// Contar curtidas por checkpoint: a PK começa por userId e não serve para buscar por logId.
+  @@index([logId])
+}
+
+/// Resposta num checkpoint (mesmo formato de ReviewComment).
+model CheckpointComment {
+  id        String   @id @default(cuid())
+  logId     String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+  log       LogEntry @relation(fields: [logId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([logId, createdAt])
+}
+
 model ReviewComment {
   id        String   @id @default(cuid())
   saveId    String
