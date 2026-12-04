@@ -1,20 +1,14 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { Icon } from './Icon';
+import { useBack } from './NavHistory';
 
 /**
  * Barra do topo de uma página de item (estilo X): ← voltar + título.
  * Veio de outra página do site: volta para ela. Link direto (ex.: do WhatsApp): vai para `fallback`.
  */
 export function BackBar({ title, fallback }: { title: string; fallback: string }) {
-  const router = useRouter();
-
-  function back() {
-    const sameSite = document.referrer && new URL(document.referrer).origin === window.location.origin;
-    if (sameSite && window.history.length > 1) router.back();
-    else router.push(fallback);
-  }
+  const back = useBack(fallback);
 
   return (
     <div className="back-bar">

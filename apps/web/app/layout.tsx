@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Big_Shoulders, Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
 import { Suspense } from 'react';
+import { NavHistory } from '@/components/NavHistory';
 import { NavProgress } from '@/components/NavProgress';
 import { SiteFooter, SiteHeader } from '@/components/SiteHeader';
 import { getViewer } from '@/lib/session';
@@ -42,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Suspense fallback={null}>
           <NavProgress />
         </Suspense>
+        <NavHistory />
         <SiteHeader viewer={viewer} />
         <main>{children}</main>
         <SiteFooter />
