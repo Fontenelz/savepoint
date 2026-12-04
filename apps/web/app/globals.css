@@ -2960,6 +2960,21 @@ a.chip:hover {
     display: none;
   }
 
+  /* Logo centralizado, como no app do X. "Entrar" fica no menu lateral (abre espaço ao logo). */
+  .site-header .shell {
+    position: relative;
+  }
+
+  .site-header .logo {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  .header-login {
+    display: none;
+  }
+
   .site-header .shell {
     gap: 10px;
   }

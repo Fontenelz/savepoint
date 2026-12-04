@@ -41,7 +41,7 @@ export function SiteHeader({ viewer }: { viewer: Viewer | null }) {
             </>
           ) : (
             <>
-              <Link href="/login" className="btn btn-ghost btn-sm">
+              <Link href="/login" className="btn btn-ghost btn-sm header-login">
                 Entrar
               </Link>
               <Link href="/register" className="btn btn-primary btn-sm">
