@@ -3,7 +3,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { Poster, SectionHead, Stars, UserLink } from '@/components/bits';
+import { BackBar } from '@/components/BackBar';
+import { Avatar, SectionHead, Stars } from '@/components/bits';
+import { GameCover } from '@/components/GameCover';
 import { Icon, STATUS_COLOR, STATUS_ICON } from '@/components/Icon';
 import { LikeButton } from '@/components/LikeButton';
 import { ReviewThread } from '@/components/ReviewThread';
@@ -36,58 +38,95 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/**
+ * Página do checkpoint no formato de um post do X: barra com ← voltar, autor, conteúdo, data,
+ * contadores, ações e as respostas logo abaixo. Sem o cabeçalho do perfil.
+ */
 export default async function CheckpointPage({ params }: Props) {
   const { username, id } = await params;
   const [cp, viewer] = await Promise.all([getCheckpoint(id), getViewer()]);
-  // O checkpoint precisa ser de quem está na URL (o layout do perfil já carrega essa pessoa).
+  // O checkpoint precisa ser de quem está na URL.
   if (cp.user.username !== username) notFound();
   const canInteract = Boolean(viewer);
   const status = cp.save.status;
+  const profile = `/u/${cp.user.username}`;
 
   return (
-    <section className="section" style={{ maxWidth: 780 }}>
-      <article className="review checkpoint-page">
-        <Poster game={cp.game} tip={false} />
-        <div>
-          <Link href={`/games/${cp.game.slug}`} className="review-game">
-            {cp.game.title}
-            {cp.game.releaseYear && <small>{cp.game.releaseYear}</small>}
+    <div className="shell post-shell">
+      <BackBar title="Checkpoint" fallback={profile} />
+
+      <article className="post">
+        <header className="post-author">
+          <Link href={profile}>
+            <Avatar user={cp.user} size={44} />
           </Link>
-          <div className="review-head">
-            <UserLink user={cp.user} />
-            <span className="tag" style={cp.kind === 'CLOSED' ? { color: STATUS_COLOR[status] } : undefined}>
-              {cp.kind === 'CLOSED' && <Icon name={STATUS_ICON[status]} size={12} />} {checkpointLabel(cp)}
+          <Link href={profile} className="post-author-name">
+            <strong>{cp.user.displayName}</strong>
+            <span className="muted">@{cp.user.username}</span>
+          </Link>
+          {!cp.isPublic && (
+            <span className="tag post-private" title="Privado: só você vê">
+              <Icon name="lock" size={12} /> Privado
             </span>
-            {cp.save.number > 1 && cp.kind !== 'STARTED' && (
-              <span className="tag">
-                <Icon name="save" size={12} /> Save {cp.save.number}
-              </span>
-            )}
-            <Stars rating={checkpointRating(cp)} />
-            {!cp.isPublic && (
-              <span className="tag" title="Privado: só você vê">
-                <Icon name="lock" size={12} /> Privado
-              </span>
-            )}
-          </div>
+          )}
+        </header>
 
-          <p className="checkpoint-meta muted">
-            {shortDate(cp.playedOn)}
-            {cp.platform && ` · ${cp.platform}`}
-            {cp.hours != null && ` · ${Math.round(cp.hours)}h jogadas`}
-            {` · registrado ${relativeTime(cp.createdAt)}`}
+        <p className="post-action">
+          <span className="tag" style={cp.kind === 'CLOSED' ? { color: STATUS_COLOR[status] } : undefined}>
+            {cp.kind === 'CLOSED' && <Icon name={STATUS_ICON[status]} size={12} />} {checkpointLabel(cp)}
+          </span>
+          {cp.save.number > 1 && cp.kind !== 'STARTED' && (
+            <span className="tag">
+              <Icon name="save" size={12} /> Save {cp.save.number}
+            </span>
+          )}
+          <Stars rating={checkpointRating(cp)} />
+        </p>
+
+        {cp.note ? (
+          cp.spoiler ? (
+            <details className="spoiler">
+              <summary>Esta anotação contém spoilers — mostrar mesmo assim</summary>
+              <p className="post-text">{cp.note}</p>
+            </details>
+          ) : (
+            <p className="post-text">{cp.note}</p>
+          )
+        ) : (
+          <p className="post-text">
+            {checkpointVerb(cp)[0].toUpperCase() + checkpointVerb(cp).slice(1)} {cp.game.title}.
           </p>
+        )}
 
-          {cp.note &&
-            (cp.spoiler ? (
-              <details className="spoiler">
-                <summary>Esta anotação contém spoilers — mostrar mesmo assim</summary>
-                <p className="review-body">{cp.note}</p>
-              </details>
-            ) : (
-              <p className="review-body">{cp.note}</p>
-            ))}
+        {/* O jogo como "cartão anexado", como uma prévia de link no X */}
+        <Link href={`/games/${cp.game.slug}`} className="post-game">
+          <GameCover game={cp.game} />
+          <span>
+            <strong>{cp.game.title}</strong>
+            <span className="muted">
+              {[cp.game.releaseYear, cp.game.developer].filter(Boolean).join(' · ')}
+            </span>
+            <span className="muted">
+              Save {cp.save.number} · {PLAY_STATUS_LABEL[status]}
+            </span>
+          </span>
+        </Link>
 
+        <p className="post-meta muted">
+          <time dateTime={cp.playedOn}>{shortDate(cp.playedOn)}</time>
+          {cp.platform && ` · ${cp.platform}`}
+          {cp.hours != null && ` · ${Math.round(cp.hours)}h jogadas`}
+          {' · registrado '}
+          <time dateTime={cp.createdAt}>{relativeTime(cp.createdAt)}</time>
+        </p>
+
+        {cp.save.hasReview && (
+          <Link href={reviewPath({ id: cp.save.id, user: cp.user })} className="post-review-link">
+            <Icon name="text" size={14} /> Ler a review {cp.save.number > 1 ? `do Save ${cp.save.number}` : 'deste jogo'}
+          </Link>
+        )}
+
+        <div className="post-actions">
           <ReviewThread logId={cp.id} initialCount={cp.commentCount} canReply={canInteract} target="checkpoint" defaultOpen>
             <LikeButton
               logId={cp.id}
@@ -103,17 +142,9 @@ export default async function CheckpointPage({ params }: Props) {
         </div>
       </article>
 
-      {cp.save.hasReview && (
-        <p className="checkpoint-review-link">
-          <Link href={reviewPath({ id: cp.save.id, user: cp.user })}>
-            <Icon name="text" size={14} /> Ler a review {cp.save.number > 1 ? `do Save ${cp.save.number}` : 'deste jogo'}
-          </Link>
-        </p>
-      )}
-
       {cp.timeline.length > 1 && (
-        <section className="section">
-          <SectionHead title={`Linha do tempo · Save ${cp.save.number} · ${PLAY_STATUS_LABEL[status]}`} />
+        <section className="section post-timeline">
+          <SectionHead title={`Linha do tempo · Save ${cp.save.number}`} />
           <ol className="cp-timeline">
             {cp.timeline.map((t) => {
               const current = t.id === cp.id;
@@ -136,12 +167,6 @@ export default async function CheckpointPage({ params }: Props) {
           </ol>
         </section>
       )}
-
-      <p className="muted" style={{ fontSize: 13 }}>
-        <Link href={`/u/${cp.user.username}/diary`}>Diário de {cp.user.displayName}</Link>
-        {' · '}
-        <Link href={`/games/${cp.game.slug}`}>Página de {cp.game.title}</Link>
-      </p>
-    </section>
+    </div>
   );
 }

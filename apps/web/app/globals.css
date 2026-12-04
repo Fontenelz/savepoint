@@ -1299,24 +1299,6 @@ a.chip:hover {
   color: var(--st-paused);
 }
 
-/* Página do checkpoint */
-.checkpoint-meta {
-  margin: 4px 0 0;
-  font-size: 13px;
-}
-
-.checkpoint-review-link {
-  margin: 4px 0 0;
-  font-size: 14px;
-}
-
-.checkpoint-review-link a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--accent);
-}
-
 /* Linha do tempo do save: um ponto por checkpoint, ligados por uma linha */
 .cp-timeline {
   list-style: none;
@@ -4935,4 +4917,156 @@ html:has(.sheet[open]) {
     padding: 12px var(--gutter) 0;
     border-radius: 0;
   }
+}
+
+/* ==========================================================================
+   Página de item no formato de post (estilo X): checkpoint
+   ========================================================================== */
+.post-shell {
+  max-width: 680px;
+}
+
+.back-bar {
+  position: sticky;
+  top: 61px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 54px;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 0 var(--gutter);
+  background: rgb(13 14 18 / 0.88);
+  backdrop-filter: blur(10px);
+}
+
+.back-bar h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.back-bar-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+}
+
+.back-bar-btn:hover {
+  background: var(--surface);
+}
+
+.post {
+  display: grid;
+  gap: 12px;
+  padding: 12px 0 0;
+}
+
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.post-author-name {
+  display: grid;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.post-author-name strong {
+  color: var(--text);
+  font-size: 16px;
+}
+
+.post-author-name:hover strong {
+  text-decoration: underline;
+}
+
+.post-author-name .muted {
+  font-size: 14px;
+}
+
+.post-private {
+  margin-left: auto;
+}
+
+.post-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.post-text {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.post .spoiler .post-text {
+  margin-top: 8px;
+}
+
+/* Jogo como cartão anexado */
+.post-game {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--text-2);
+  transition: background 0.15s;
+}
+
+.post-game:hover {
+  background: var(--surface);
+}
+
+.post-game > span {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.post-game strong {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.post-meta {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.post-review-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.post-actions .review-foot {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.post-timeline {
+  margin-top: 32px;
 }
