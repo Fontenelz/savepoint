@@ -5003,8 +5003,16 @@ html:has(.sheet[open]) {
 
 .post-author-name {
   display: grid;
+  flex: 0 1 auto;
   line-height: 1.25;
   min-width: 0;
+}
+
+.post-author-name strong,
+.post-author-name .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .post-author-name strong {
@@ -5020,16 +5028,18 @@ html:has(.sheet[open]) {
   font-size: 14px;
 }
 
-.post-private {
-  margin-left: auto;
-}
-
-.post-action {
+.post-author .post-action {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
-  margin: 0;
+  align-self: flex-start;
+  gap: 6px 8px;
+  /* Ocupa só o espaço que sobra ao lado do nome (que tem prioridade) e quebra de linha se precisar */
+  flex: 1 1 0;
+  margin-left: auto;
+  padding-top: 4px;
+  min-width: 0;
 }
 
 .post-text {
