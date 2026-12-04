@@ -43,10 +43,11 @@ Env: `apps/api/.env` (DATABASE_URL, JWT_SECRET, IGDB opcional) e `apps/web/.env.
 - Endpoints principais: `/home`, `/games`, `/games/:slug`, `/library/:gameId`, `/logs`, `/lists`, `/users/:username` (+ `/games`, `/diary`, `/reviews`, `/lists`, `/queue`), `/feed`, `/catalog/*`.
 
 **Catálogo e imagens (independente de API de terceiros)**
-- Banco local é a fonte da verdade: seed curado (40 jogos) + cadastro pela comunidade.
+- Banco local é a fonte da verdade: seed curado (40 jogos) + cadastro pela comunidade + importação em massa.
+- **Produção (04/12/2026): 1.548 jogos** — 1.204 importados do IGDB (top 1.500 do ranking) pelo workflow manual **Catálogo** (`.github/workflows/catalog.yml`: `import` / `enrich` / `sync`, roda no GitHub Actions, fora da rede da empresa). Fila do `enrich` vazia: 347 sinopses PT-BR, 833 tempos médios, 669 ids da Steam.
 - Capas/banners: **Wikipedia → Wikidata (Steam app id) → CDN da Steam**, sem chave. IGDB é opcional (prioridade quando configurado) — bloqueado na rede da empresa.
 - Imagens **baixadas** para `apps/api/storage/media` (fora do git, direitos autorais). Consultas cacheadas em `storage/cache/http` (30 dias). Respeita rate limit da Wikimedia (429/Retry-After).
-- `pnpm catalog:sync` (`--force`, `--refresh`). Jogos sem imagem usam capa procedural (`GameCover`).
+- `pnpm catalog:sync` (`--force`, `--refresh`, `--limit N`). Jogos sem imagem usam capa procedural (`GameCover`); imagem que falha ao carregar também cai nela (`FallbackImg`).
 
 **Front**
 - Tema escuro; fontes: Bricolage Grotesque (títulos), Inter (texto), JetBrains Mono (números), Big Shoulders (capas geradas e números do Top 10). Navbar com cor própria (`--nav-bg`) e linha em degradê.
@@ -70,6 +71,7 @@ Env: `apps/api/.env` (DATABASE_URL, JWT_SECRET, IGDB opcional) e `apps/web/.env.
 
 - API roda como servidor (`src/main.ts`) **ou** como função serverless (`src/serverless.ts` ← `api/index.js`), ambos via `src/app.factory.ts`.
 - Imagens: `MediaService` usa disco local ou **Vercel Blob** (quando há `BLOB_READ_WRITE_TOKEN`). O sync envia para o Blob as imagens já baixadas em `storage/media`.
+- **Vercel Blob (Hobby): 2.000 operações avançadas (put/list) por ciclo** — o ciclo **não** vira no dia 1º. Jogo novo importado ≈ 2 ops; `sync` ≈ 4. **Store `savepoint-media` suspenso desde 04/12/2026** (2,2K/2K): todas as capas/banners em produção apontam para URLs externas (IGDB / CDN da Steam); as URLs antigas do Blob estão em `apps/api/storage/backups/blob-urls-2026-12-04.json` (local). Consumo e data de reset só no painel da Vercel (Usage); o CLI mostra só o status (`vercel blob list-stores`).
 - Erros conhecidos do Prisma viram 400/404/409 (`PrismaExceptionFilter`). Datas no futuro são rejeitadas.
 - Respostas em reviews (`ReviewComment`) e marcas do usuário no catálogo (`GET /library/marks`).
 
@@ -80,6 +82,7 @@ Env: `apps/api/.env` (DATABASE_URL, JWT_SECRET, IGDB opcional) e `apps/web/.env.
 - [ ] Testes: nenhum ainda (Jest/Vitest na API, Playwright no web) — adicionar ao CI quando existirem.
 - [x] Limite de tentativas de login (8 erros/15 min por conta, guardado no banco — `LoginThrottle`).
 - [ ] Upload de foto de perfil (hoje todos usam a silhueta).
+- [ ] **Blob suspenso:** ver no painel quando o ciclo vira; então restaurar as URLs do Blob pelo backup (não gasta operações) ou manter as externas. Decidir armazenamento a longo prazo (esperar/Hobby, Pro ou Cloudflare R2). Nada grava no Blob até lá (import, sync, Steam dos usuários).
 - [ ] Imagens faltando: *Final Fantasy VII Remake* e *Horizon Chase Turbo* (download bloqueado/limitado na rede da empresa — rodar `pnpm catalog:sync` fora dela); *Minecraft* não tem capa na Wikipedia. Exclusivos de console não têm banner (vem da Steam).
 - [x] Importar biblioteca e horas da Steam: Configurações → Steam (OpenID + `STEAM_API_KEY`), importação automática em lotes ao conectar (`SteamModule`). Também `pnpm catalog:import` (IGDB em massa).
 - [ ] "O que jogo agora?" — sugestão do backlog pelo tempo disponível.
