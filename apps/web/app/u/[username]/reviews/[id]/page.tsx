@@ -111,7 +111,7 @@ export default async function ReviewPage({ params }: Props) {
         </p>
 
         <div className="post-actions">
-          <ReviewThread logId={review.id} initialCount={review.commentCount} canReply={Boolean(viewer)} defaultOpen>
+          <ReviewThread logId={review.id} initialCount={review.commentCount} canReply={Boolean(viewer)} defaultOpen viewer={viewer} replyTo={review.user.username}>
             <LikeButton
               logId={review.id}
               initialLiked={review.viewerLiked}

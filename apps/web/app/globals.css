@@ -3935,14 +3935,120 @@ a.chip:hover {
   font-size: 13px;
 }
 
-.thread-form {
+/* Caixa de resposta no estilo do X: uma linha que expande ao tocar */
+.reply-box {
   display: grid;
-  gap: 8px;
-  justify-items: end;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
 }
 
-.thread-form .textarea {
+.reply-box:not(:has(.avatar)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.reply-box.expanded {
+  align-items: start;
+}
+
+.reply-box-main {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.reply-box textarea {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  resize: none;
+  overflow: hidden;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--text);
+  outline: none;
+}
+
+.reply-box.expanded textarea {
   min-height: 64px;
+}
+
+.reply-box textarea::placeholder {
+  color: var(--faint);
+}
+
+.reply-box-to {
+  margin: 0;
+  font-size: 14px;
+}
+
+.reply-box-to a {
+  color: var(--accent);
+}
+
+.reply-box-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.reply-box-send {
+  border-radius: 999px;
+  padding-inline: 16px;
+}
+
+.reply-box-send:disabled {
+  opacity: 0.45;
+}
+
+/* Conversa na página do item (post): sem a linha lateral; respostas como mini-posts */
+.thread--page {
+  margin-top: 0;
+  padding: 12px 0 0;
+  border-left: 0;
+  gap: 0;
+}
+
+.thread--page .reply-box {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.thread--page .thread-list {
+  gap: 0;
+}
+
+.thread--page .thread-item {
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.thread--page .thread-meta {
+  font-size: 14px;
+}
+
+.thread--page .thread-meta a {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.thread--page .thread-handle {
+  color: var(--muted);
+}
+
+.thread--page .thread-body {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.thread--page > .thread-empty {
+  padding: 12px 0;
 }
 
 /* ==========================================================================
