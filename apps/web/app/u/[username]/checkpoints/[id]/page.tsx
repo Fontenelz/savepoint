@@ -127,7 +127,7 @@ export default async function CheckpointPage({ params }: Props) {
         )}
 
         <div className="post-actions">
-          <ReviewThread logId={cp.id} initialCount={cp.commentCount} canReply={canInteract} target="checkpoint" defaultOpen>
+          <ReviewThread logId={cp.id} initialCount={cp.commentCount} canReply={canInteract} target="checkpoint" defaultOpen viewer={viewer} replyTo={cp.user.username}>
             <LikeButton
               logId={cp.id}
               initialLiked={cp.viewerLiked}
