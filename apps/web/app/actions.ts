@@ -6,6 +6,8 @@ import {
   registerSchema,
   type AuthResponse,
   type ExternalGameResult,
+  type FeedPage,
+  type FeedTab,
   type GameDetail,
   type GameSummary,
   type LibraryEntryInput,
@@ -166,6 +168,11 @@ export async function getCheckpointCommentsAction(logId: string) {
 
 export async function addCheckpointCommentAction(logId: string, body: string) {
   return run(() => api<ReviewComment>(`/logs/${logId}/comments`, { method: 'POST', json: { body } }));
+}
+
+/** Próxima página do feed (rolagem infinita). */
+export async function loadFeedAction(tab: FeedTab, cursor: string) {
+  return run(() => api<FeedPage>(`/feed?tab=${tab}&cursor=${encodeURIComponent(cursor)}`));
 }
 
 export async function deleteCheckpointCommentAction(commentId: string) {

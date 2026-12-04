@@ -116,6 +116,27 @@ export interface CheckpointDetail extends CheckpointView {
   timeline: CheckpointView[];
 }
 
+/** Aba do feed: tudo que é público da comunidade, ou só de quem a pessoa segue. */
+export type FeedTab = 'for-you' | 'following';
+
+/** Checkpoint no feed: com curtidas e respostas. */
+export interface FeedCheckpoint extends CheckpointView {
+  likeCount: number;
+  viewerLiked: boolean;
+  commentCount: number;
+}
+
+/** Item do feed: review ou checkpoint. `at` ordena a linha do tempo (publicação/registro). */
+export type FeedItem =
+  | { type: 'review'; id: string; at: string; review: ReviewView }
+  | { type: 'checkpoint'; id: string; at: string; checkpoint: FeedCheckpoint };
+
+/** Página do feed (rolagem infinita): `nextCursor` nulo = acabou. */
+export interface FeedPage {
+  items: FeedItem[];
+  nextCursor: string | null;
+}
+
 /** Review = avaliação de um save fechado. O id é o do save. */
 export interface ReviewView {
   id: string;

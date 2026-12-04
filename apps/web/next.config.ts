@@ -8,6 +8,10 @@ const config: NextConfig = {
   // Acesso ao servidor de dev por outros aparelhos da rede (ex.: celular): DEV_ORIGINS=10.10.40.5
   allowedDevOrigins: process.env.DEV_ORIGINS?.split(',').map((o) => o.trim()).filter(Boolean) ?? [],
   // Imagens baixadas pela API: o navegador pede /media/... ao próprio site.
+  // A antiga página "Atividade" virou o Feed.
+  async redirects() {
+    return [{ source: '/activity', destination: '/feed?tab=following', permanent: true }];
+  },
   async rewrites() {
     return [{ source: '/media/:path*', destination: `${apiOrigin}/media/:path*` }];
   },

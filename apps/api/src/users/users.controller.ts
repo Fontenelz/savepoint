@@ -16,12 +16,6 @@ const pageQuery = new ZodPipe(pageQuerySchema);
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 
-  @Get('feed')
-  @Auth()
-  feed(@Query(pageQuery) query: { page: number }, @CurrentUser() user: AuthUser) {
-    return this.users.feed(user.id, query.page);
-  }
-
   @Get('me/suggestions')
   @Auth()
   suggestions(@CurrentUser() user: AuthUser) {
