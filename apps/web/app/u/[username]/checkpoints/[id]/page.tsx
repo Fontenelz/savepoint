@@ -14,6 +14,7 @@ import { apiOrNotFound } from '@/lib/api';
 import { checkpointPath, relativeTime, reviewPath, shortDate } from '@/lib/format';
 import { checkpointLabel, checkpointRating, checkpointVerb } from '@/lib/journey';
 import { getViewer } from '@/lib/session';
+import { toUserSummary } from '@/lib/user';
 import { metaDescription, publicPageMeta } from '@/lib/site';
 
 type Props = { params: Promise<{ username: string; id: string }> };
@@ -127,7 +128,7 @@ export default async function CheckpointPage({ params }: Props) {
         )}
 
         <div className="post-actions">
-          <ReviewThread logId={cp.id} initialCount={cp.commentCount} canReply={canInteract} target="checkpoint" defaultOpen viewer={viewer} replyTo={cp.user.username}>
+          <ReviewThread logId={cp.id} initialCount={cp.commentCount} canReply={canInteract} target="checkpoint" defaultOpen viewer={toUserSummary(viewer)} replyTo={cp.user.username}>
             <LikeButton
               logId={cp.id}
               initialLiked={cp.viewerLiked}

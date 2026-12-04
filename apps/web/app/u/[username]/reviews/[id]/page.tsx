@@ -14,6 +14,7 @@ import { StoryButton } from '@/components/StoryButton';
 import { apiOrNotFound } from '@/lib/api';
 import { reviewPath, shortDate } from '@/lib/format';
 import { getViewer } from '@/lib/session';
+import { toUserSummary } from '@/lib/user';
 import { metaDescription, publicPageMeta } from '@/lib/site';
 
 type Props = { params: Promise<{ username: string; id: string }> };
@@ -111,7 +112,7 @@ export default async function ReviewPage({ params }: Props) {
         </p>
 
         <div className="post-actions">
-          <ReviewThread logId={review.id} initialCount={review.commentCount} canReply={Boolean(viewer)} defaultOpen viewer={viewer} replyTo={review.user.username}>
+          <ReviewThread logId={review.id} initialCount={review.commentCount} canReply={Boolean(viewer)} defaultOpen viewer={toUserSummary(viewer)} replyTo={review.user.username}>
             <LikeButton
               logId={review.id}
               initialLiked={review.viewerLiked}
