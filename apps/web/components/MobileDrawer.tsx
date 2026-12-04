@@ -34,7 +34,7 @@ const SWIPE_CLOSE_PX = 70;
  * Menu lateral do celular (≤760px), no estilo do app do X: a foto de perfil (ou ☰, sem login) abre
  * uma gaveta que desliza da esquerda. Fecha ao tocar fora, arrastar para a esquerda, Esc ou navegar.
  */
-export function MobileDrawer({ viewer }: { viewer: Viewer | null }) {
+export function MobileDrawer({ viewer }: { viewer: Omit<Viewer, 'email'> | null }) {
   const [open, setOpen] = useState(false);
   const [dragX, setDragX] = useState(0);
   const drag = useRef<{ x: number; y: number; active: boolean } | null>(null);

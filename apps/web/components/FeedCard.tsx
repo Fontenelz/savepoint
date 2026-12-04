@@ -30,7 +30,8 @@ function useOpenOnClick(href: string) {
  * Card do feed no formato de post do X: foto de quem postou à esquerda, conteúdo no meio
  * (nome, @usuário, tempo, texto e ações) e o jogo (capa + título) à direita.
  */
-export function FeedCard({ item, canInteract }: { item: FeedItem; canInteract: boolean }) {
+export function FeedCard({ item, viewer }: { item: FeedItem; viewer: UserSummary | null }) {
+  const canInteract = Boolean(viewer);
   if (item.type === 'review') {
     const r = item.review;
     const href = reviewPath(r);
@@ -52,7 +53,7 @@ export function FeedCard({ item, canInteract }: { item: FeedItem; canInteract: b
           {r.liked && <Icon name="heart" size={13} fill className="heart" />}
         </p>
         {r.review && <Text spoiler={r.spoiler} label="Esta review contém spoilers">{r.review}</Text>}
-        <ReviewThread logId={r.id} initialCount={r.commentCount} canReply={canInteract}>
+        <ReviewThread logId={r.id} initialCount={r.commentCount} canReply={canInteract} viewer={viewer} replyTo={r.user.username}>
           <LikeButton logId={r.id} initialLiked={r.viewerLiked} initialCount={r.likeCount} enabled={canInteract} />
           <ShareButton path={href} title={`Review de ${r.game.title} por ${r.user.displayName}`} compact />
         </ReviewThread>
@@ -89,7 +90,7 @@ export function FeedCard({ item, canInteract }: { item: FeedItem; canInteract: b
           {checkpointVerb(cp)[0].toUpperCase() + checkpointVerb(cp).slice(1)} {cp.game.title}.
         </p>
       )}
-      <ReviewThread logId={cp.id} initialCount={cp.commentCount} canReply={canInteract} target="checkpoint">
+      <ReviewThread logId={cp.id} initialCount={cp.commentCount} canReply={canInteract} target="checkpoint" viewer={viewer} replyTo={cp.user.username}>
         <LikeButton logId={cp.id} initialLiked={cp.viewerLiked} initialCount={cp.likeCount} enabled={canInteract} target="checkpoint" />
       </ReviewThread>
     </Shell>

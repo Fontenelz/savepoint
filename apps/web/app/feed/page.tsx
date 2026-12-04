@@ -6,6 +6,7 @@ import { FeedList } from '@/components/FeedList';
 import { FollowButton } from '@/components/FollowButton';
 import { api } from '@/lib/api';
 import { getViewer } from '@/lib/session';
+import { toUserSummary } from '@/lib/user';
 
 // Conteúdo dinâmico e pessoal: fora da busca.
 export const metadata: Metadata = { title: 'Feed', robots: { index: false, follow: false } };
@@ -19,6 +20,8 @@ export default async function FeedPageRoute({ searchParams }: { searchParams: Pr
   const viewer = await getViewer();
   const { tab: rawTab } = await searchParams;
   const tab: FeedTab = rawTab === 'following' ? 'following' : 'for-you';
+  // Para o componente cliente vai só o resumo público (sem e-mail).
+  const me = toUserSummary(viewer);
   const [feed, suggestions] = await Promise.all([
     tab === 'following' && !viewer ? null : api<FeedPage>(`/feed?tab=${tab}`),
     viewer ? api<(UserSummary & { bio: string | null })[]>('/me/suggestions') : Promise.resolve([]),
@@ -67,7 +70,7 @@ export default async function FeedPageRoute({ searchParams }: { searchParams: Pr
             </Empty>
           ) : (
             // key: trocar de aba recomeça a lista (outro cursor).
-            <FeedList key={tab} tab={tab} initialItems={feed.items} initialCursor={feed.nextCursor} canInteract={Boolean(viewer)} />
+            <FeedList key={tab} tab={tab} initialItems={feed.items} initialCursor={feed.nextCursor} viewer={me} />
           )}
         </section>
         {viewer && (

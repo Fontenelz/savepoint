@@ -13,7 +13,7 @@ import { Icon } from './Icon';
  * fecha ao clicar/tocar fora, com Esc e ao navegar para outra página — e o estado
  * nunca diverge do HTML do servidor (o que causava erro de hidratação).
  */
-export function UserMenu({ viewer }: { viewer: Viewer }) {
+export function UserMenu({ viewer }: { viewer: Omit<Viewer, 'email'> }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);

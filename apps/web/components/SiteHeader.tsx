@@ -17,7 +17,9 @@ export function Logo() {
   );
 }
 
-export function SiteHeader({ viewer }: { viewer: Viewer | null }) {
+export function SiteHeader({ viewer: full }: { viewer: Viewer | null }) {
+  // Os menus são componentes cliente: o e-mail não precisa ir para o navegador.
+  const viewer = full ? (({ email: _email, ...rest }) => rest)(full) : null;
   return (
     <header className="site-header">
       <div className="shell">

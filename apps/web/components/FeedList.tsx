@@ -1,6 +1,6 @@
 'use client';
 
-import type { FeedItem, FeedTab } from '@savepoint/shared';
+import type { FeedItem, FeedTab, UserSummary } from '@savepoint/shared';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { loadFeedAction } from '@/app/actions';
 import { FeedCard } from './FeedCard';
@@ -13,12 +13,13 @@ export function FeedList({
   tab,
   initialItems,
   initialCursor,
-  canInteract,
+  viewer,
 }: {
   tab: FeedTab;
   initialItems: FeedItem[];
   initialCursor: string | null;
-  canInteract: boolean;
+  /** Quem está logado (curtir/responder; foto na caixa de resposta). */
+  viewer: UserSummary | null;
 }) {
   const [items, setItems] = useState(initialItems);
   const [cursor, setCursor] = useState(initialCursor);
@@ -56,7 +57,7 @@ export function FeedList({
   return (
     <div className="feed-list">
       {items.map((item) => (
-        <FeedCard key={`${item.type}:${item.id}`} item={item} canInteract={canInteract} />
+        <FeedCard key={`${item.type}:${item.id}`} item={item} viewer={viewer} />
       ))}
       <div ref={sentinel} className="feed-end" aria-live="polite">
         {error ? (
