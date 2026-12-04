@@ -5152,3 +5152,8 @@ html:has(.sheet[open]) {
 .post-timeline {
   margin-top: 32px;
 }
+
+.post-more {
+  margin: 20px 0 0;
+  font-size: 13px;
+}
