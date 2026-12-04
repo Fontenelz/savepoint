@@ -43,7 +43,8 @@ const TRENDING_SIZE = 12;
 /** Ranking geral (ver ranking()): tamanho máximo da lista. */
 const RANKING_SIZE = 100;
 
-const PAGE_SIZE = 42;
+// 48 fecha linhas inteiras com 8, 6, 4, 3 e 2 colunas (grade `auto-fill` do catálogo).
+const PAGE_SIZE = 48;
 
 @Injectable()
 export class GamesService {
