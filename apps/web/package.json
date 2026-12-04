@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@savepoint/shared": "workspace:*",
     "next": "^15.5.4",
     "react": "^19.1.1",

@@ -1,17 +1,12 @@
 import type { Viewer } from '@savepoint/shared';
 import Link from 'next/link';
 import { Icon } from './Icon';
+import { LogoFlag } from './LogoFlag';
+import { MobileDrawer } from './MobileDrawer';
 import { QuickLog } from './QuickLog';
 import { UserMenu } from './UserMenu';
 
-/** Bandeira de checkpoint: o "ponto de save" do nome. */
-export function LogoFlag({ size = 22 }: { size?: number }) {
-  return (
-    <svg className="logo-flag" width={(size * 22) / 28} height={size} viewBox="0 0 22 28" aria-hidden>
-      <path fill="currentColor" d="M2 1h3.5v20H2zM6.5 1H21l-4 6 4 6H6.5zM3.75 20.5l3 3-3 3-3-3z" />
-    </svg>
-  );
-}
+export { LogoFlag };
 
 export function Logo() {
   return (
@@ -26,6 +21,7 @@ export function SiteHeader({ viewer }: { viewer: Viewer | null }) {
   return (
     <header className="site-header">
       <div className="shell">
+        <MobileDrawer viewer={viewer} />
         <Logo />
         <nav className="nav" aria-label="Principal">
           <Link href="/games">Jogos</Link>
@@ -45,7 +41,7 @@ export function SiteHeader({ viewer }: { viewer: Viewer | null }) {
             </>
           ) : (
             <>
-              <Link href="/login" className="btn btn-ghost btn-sm">
+              <Link href="/login" className="btn btn-ghost btn-sm header-login">
                 Entrar
               </Link>
               <Link href="/register" className="btn btn-primary btn-sm">

@@ -15,6 +15,8 @@ export interface Viewer extends UserSummary {
   steamLinked?: boolean;
   /** Conta Google conectada. Só vem em GET /auth/me. */
   googleLinked?: boolean;
+  /** Contadores do menu lateral (celular). Só vem em GET /auth/me. */
+  counts?: { following: number; followers: number; completed: number };
 }
 
 /** Conta Steam mostrada publicamente no perfil (selo com link). */
