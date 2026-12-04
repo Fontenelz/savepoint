@@ -3992,8 +3992,6 @@ a.chip:hover {
 .reply-box-actions {
   display: flex;
   justify-content: flex-end;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
 }
 
 .reply-box-send {
