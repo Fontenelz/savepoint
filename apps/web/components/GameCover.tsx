@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { FallbackImg } from './FallbackImg';
 
 type CoverGame = {
   slug: string;
@@ -42,11 +43,15 @@ function hash(s: string) {
  */
 export function GameCover({ game, className = '' }: { game: CoverGame; className?: string }) {
   if (game.coverUrl) {
+    // Se a imagem falhar, cai na capa gerada.
     return (
-      <div className={`cover ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={game.coverUrl} alt={game.title} loading="lazy" />
-      </div>
+      <FallbackImg
+        wrapClassName={`cover ${className}`}
+        src={game.coverUrl}
+        alt={game.title}
+        loading="lazy"
+        fallback={<GameCover game={{ ...game, coverUrl: null }} className={className} />}
+      />
     );
   }
 
