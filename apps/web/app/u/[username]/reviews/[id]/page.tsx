@@ -68,20 +68,21 @@ export default async function ReviewPage({ params }: Props) {
             <strong>{review.user.displayName}</strong>
             <span className="muted">@{review.user.username}</span>
           </Link>
+          {/* Status, save e nota no canto, alinhados à direita (como o "⋯" do X) */}
+          <div className="post-action">
+            <span className="tag" style={{ color: STATUS_COLOR[status] }}>
+              <Icon name={STATUS_ICON[status]} size={12} /> {PLAY_STATUS_LABEL[status]}
+            </span>
+            {review.save.number > 1 && (
+              <span className="tag" title="Rejogou: esta é a avaliação de uma nova jornada">
+                <Icon name="save" size={12} /> Save {review.save.number}
+              </span>
+            )}
+            <Stars rating={review.rating} />
+            {review.liked && <Icon name="heart" size={14} fill className="heart" />}
+          </div>
         </header>
 
-        <p className="post-action">
-          <span className="tag" style={{ color: STATUS_COLOR[status] }}>
-            <Icon name={STATUS_ICON[status]} size={12} /> {PLAY_STATUS_LABEL[status]}
-          </span>
-          {review.save.number > 1 && (
-            <span className="tag" title="Rejogou: esta é a avaliação de uma nova jornada">
-              <Icon name="save" size={12} /> Save {review.save.number}
-            </span>
-          )}
-          <Stars rating={review.rating} />
-          {review.liked && <Icon name="heart" size={14} fill className="heart" />}
-        </p>
 
         {review.review &&
           (review.spoiler ? (

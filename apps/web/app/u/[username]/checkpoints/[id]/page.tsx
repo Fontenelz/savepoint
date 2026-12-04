@@ -65,24 +65,25 @@ export default async function CheckpointPage({ params }: Props) {
             <strong>{cp.user.displayName}</strong>
             <span className="muted">@{cp.user.username}</span>
           </Link>
-          {!cp.isPublic && (
-            <span className="tag post-private" title="Privado: só você vê">
-              <Icon name="lock" size={12} /> Privado
+          {/* Status, save e nota no canto, alinhados à direita (como o "⋯" do X) */}
+          <div className="post-action">
+            <span className="tag" style={cp.kind === 'CLOSED' ? { color: STATUS_COLOR[status] } : undefined}>
+              {cp.kind === 'CLOSED' && <Icon name={STATUS_ICON[status]} size={12} />} {checkpointLabel(cp)}
             </span>
-          )}
+            {cp.save.number > 1 && cp.kind !== 'STARTED' && (
+              <span className="tag">
+                <Icon name="save" size={12} /> Save {cp.save.number}
+              </span>
+            )}
+            <Stars rating={checkpointRating(cp)} />
+            {!cp.isPublic && (
+              <span className="tag" title="Privado: só você vê">
+                <Icon name="lock" size={12} /> Privado
+              </span>
+            )}
+          </div>
         </header>
 
-        <p className="post-action">
-          <span className="tag" style={cp.kind === 'CLOSED' ? { color: STATUS_COLOR[status] } : undefined}>
-            {cp.kind === 'CLOSED' && <Icon name={STATUS_ICON[status]} size={12} />} {checkpointLabel(cp)}
-          </span>
-          {cp.save.number > 1 && cp.kind !== 'STARTED' && (
-            <span className="tag">
-              <Icon name="save" size={12} /> Save {cp.save.number}
-            </span>
-          )}
-          <Stars rating={checkpointRating(cp)} />
-        </p>
 
         {cp.note ? (
           cp.spoiler ? (
