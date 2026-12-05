@@ -5257,3 +5257,74 @@ html:has(.sheet[open]) {
   margin: 20px 0 0;
   font-size: 13px;
 }
+
+/* ==========================================================================
+   Esqueletos de carregamento (loading.tsx): aparecem na hora do clique
+   ========================================================================== */
+.skel {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.045), transparent);
+  animation: skel-shine 1.4s ease-in-out infinite;
+}
+
+@keyframes skel-shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel::after {
+    animation: none;
+  }
+}
+
+.skel-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.skel-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Esqueleto não é clicável: sem destaque ao passar o mouse */
+.skel-list .post-card {
+  cursor: default;
+}
+
+.skel-list .post-card:hover {
+  background: none;
+}
+
+.skel-posters {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 760px) {
+  .skel-posters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .skel-posters > :nth-child(n + 4) {
+    display: none;
+  }
+}

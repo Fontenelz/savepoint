@@ -8,7 +8,7 @@ import { QueueSection } from '@/components/QueueCarousel';
 import { TopRanking } from '@/components/TopRanking';
 import { Review } from '@/components/Review';
 import { api } from '@/lib/api';
-import { getViewer } from '@/lib/session';
+import { viewerWith } from '@/lib/session';
 import { toUserSummary } from '@/lib/user';
 import { SITE_DESCRIPTION, publicPageMeta } from '@/lib/site';
 
@@ -17,10 +17,13 @@ const homeMeta = publicPageMeta({ title: 'Savepoint — seu diário de jogos', d
 export const metadata: Metadata = { ...homeMeta, title: { absolute: homeMeta.title } };
 
 export default async function HomePage() {
-  const [viewer, home] = await Promise.all([getViewer(), api<HomeData>('/home')]);
+  // A fila do "Seu save" vai junto com quem está logado (em paralelo, não depois).
+  const [[viewer, queue], home] = await Promise.all([
+    viewerWith((u) => api<QueueData>(`/users/${encodeURIComponent(u)}/queue`).catch(() => null), null),
+    api<HomeData>('/home'),
+  ]);
   // Para os componentes cliente vai só o resumo público (sem e-mail).
   const me = toUserSummary(viewer);
-  const queue = viewer ? await api<QueueData>(`/users/${viewer.username}/queue`).catch(() => null) : null;
   // Um jogo por vez na fileira dos amigos (registros repetidos/replays viram uma capa só).
   const seen = new Set<string>();
   const friends = home.friends.filter((log) => !seen.has(log.game.id) && Boolean(seen.add(log.game.id)));
