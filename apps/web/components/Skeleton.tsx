@@ -4,8 +4,20 @@ import type { CSSProperties } from 'react';
  * Peças dos esqueletos de carregamento (`loading.tsx`): aparecem na hora do clique, no lugar
  * da página, enquanto o servidor busca os dados.
  */
-export function Skel({ w = '100%', h = 14, r, style }: { w?: number | string; h?: number | string; r?: number | string; style?: CSSProperties }) {
-  return <span className="skel" style={{ width: w, height: h, borderRadius: r, ...style }} aria-hidden />;
+export function Skel({
+  w = '100%',
+  h = 14,
+  r,
+  style,
+  className,
+}: {
+  w?: number | string;
+  h?: number | string;
+  r?: number | string;
+  style?: CSSProperties;
+  className?: string;
+}) {
+  return <span className={className ? `skel ${className}` : 'skel'} style={{ width: w, height: h, borderRadius: r, ...style }} aria-hidden />;
 }
 
 /** Card de review/checkpoint: capa à esquerda, título, autor, texto e rodapé. */

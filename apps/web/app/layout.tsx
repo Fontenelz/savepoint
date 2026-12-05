@@ -1,10 +1,10 @@
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
 import { Big_Shoulders, Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
 import { Suspense } from 'react';
 import { NavHistory } from '@/components/NavHistory';
 import { NavProgress } from '@/components/NavProgress';
 import { SiteFooter, SiteHeader } from '@/components/SiteHeader';
-import { getViewer } from '@/lib/session';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
 
@@ -34,8 +34,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const viewer = await getViewer();
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${display.variable} ${cover.variable} ${inter.variable} ${jet.variable}`}>
       <body>
@@ -43,10 +42,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Suspense fallback={null}>
           <NavProgress />
         </Suspense>
-        <NavHistory />
-        <SiteHeader viewer={viewer} />
+        {/* Lê o caminho da URL: no PPR, partes assim ficam fora da casca estática. */}
+        <Suspense fallback={null}>
+          <NavHistory />
+        </Suspense>
+        <SiteHeader />
         <main>{children}</main>
         <SiteFooter />
+        {/* Web Vitals de quem usa o site de verdade (painel da Vercel → Speed Insights). Lê a rota: fica no Suspense. */}
+        <Suspense fallback={null}>
+          <SpeedInsights />
+        </Suspense>
       </body>
     </html>
   );

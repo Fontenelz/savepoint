@@ -21,7 +21,8 @@ import {
   type ViewerSave,
   type UserGameState,
 } from '@savepoint/shared';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
+import { TAGS } from '@/lib/cached';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { TOKEN_COOKIE, api, errorMessage } from '@/lib/api';
@@ -44,6 +45,15 @@ async function startSession(auth: AuthResponse) {
 }
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
+
+/**
+ * Depois de mudar algo de um jogo: renova a página e o cache público dele (média, reviews, listas,
+ * contagens). `updateTag` faz quem mudou já ver o resultado na próxima tela.
+ */
+function touchGame(slug: string) {
+  revalidatePath(`/games/${slug}`);
+  updateTag(TAGS.game(slug));
+}
 
 export async function loginAction(_: FormState, form: FormData): Promise<FormState> {
   const parsed = loginSchema.safeParse({ login: form.get('login'), password: form.get('password') });
@@ -73,19 +83,19 @@ export async function logoutAction() {
 
 export async function saveLibraryAction(gameId: string, slug: string, patch: LibraryEntryInput) {
   const res = await run(() => api<UserGameState>(`/library/${gameId}`, { method: 'PUT', json: patch }));
-  revalidatePath(`/games/${slug}`);
+  touchGame(slug);
   return res;
 }
 
 export async function removeFromLibraryAction(gameId: string, slug: string) {
   const res = await run(() => api(`/library/${gameId}`, { method: 'DELETE' }));
-  revalidatePath(`/games/${slug}`);
+  touchGame(slug);
   return res;
 }
 
 export async function toggleFavoriteAction(gameId: string, slug: string) {
   const res = await run(() => api<UserGameState>(`/library/${gameId}/favorite`, { method: 'POST' }));
-  revalidatePath(`/games/${slug}`);
+  touchGame(slug);
   return res;
 }
 
@@ -99,7 +109,7 @@ export async function setFavoritesAction(gameIds: string[], username: string) {
 /** Novo checkpoint no save atual. */
 export async function createLogAction(input: CheckpointInput, slug: string) {
   const res = await run(() => api<CheckpointView>('/logs', { method: 'POST', json: input }));
-  revalidatePath(`/games/${slug}`);
+  touchGame(slug);
   return res;
 }
 
@@ -113,14 +123,14 @@ export async function setCheckpointVisibilityAction(id: string, isPublic: boolea
 /** Rejogar: abre um save novo. */
 export async function replayAction(gameId: string, slug: string) {
   const res = await run(() => api<ViewerSave>('/saves/replay', { method: 'POST', json: { gameId } }));
-  revalidatePath(`/games/${slug}`);
+  touchGame(slug);
   return res;
 }
 
 /** Nota + review de um save fechado (ou "Sem fim"). */
 export async function reviewSaveAction(saveId: string, input: SaveReviewInput, slug: string) {
   const res = await run(() => api<ViewerSave>(`/saves/${saveId}/review`, { method: 'PUT', json: input }));
-  revalidatePath(`/games/${slug}`);
+  touchGame(slug);
   return res;
 }
 
@@ -213,12 +223,15 @@ export async function saveListAction(id: string | null, input: ListInput) {
   );
   if (!res.ok) return res;
   revalidatePath(`/lists/${res.data.id}`);
+  updateTag(TAGS.lists);
+  updateTag(TAGS.list(res.data.id));
   redirect(`/lists/${res.data.id}`);
 }
 
 export async function deleteListAction(id: string, username: string) {
   const res = await run(() => api(`/lists/${id}`, { method: 'DELETE' }));
   if (!res.ok) return res;
+  updateTag(TAGS.lists);
   redirect(`/u/${username}/lists`);
 }
 
@@ -226,7 +239,7 @@ export async function addToListAction(listId: string, gameId: string, slug: stri
   const res = await run(() =>
     api<{ added: boolean }>(`/lists/${listId}/items`, { method: 'POST', json: { gameId } }),
   );
-  revalidatePath(`/games/${slug}`);
+  touchGame(slug);
   return res;
 }
 
@@ -251,6 +264,7 @@ export async function createGameAction(_: FormState, form: FormData): Promise<Fo
   if (!res.ok) return { error: res.error };
   // Busca capa/banner automaticamente; se falhar, o jogo fica com a capa gerada.
   await run(() => api(`/catalog/games/${res.data.slug}/artwork`, { method: 'POST' }));
+  updateTag(TAGS.games);
   redirect(`/games/${res.data.slug}`);
 }
 
@@ -261,6 +275,7 @@ export async function searchExternalAction(q: string) {
 export async function importExternalAction(externalId: string) {
   const res = await run(() => api<{ slug: string }>('/catalog/import', { method: 'POST', json: { externalId } }));
   if (!res.ok) return res;
+  updateTag(TAGS.games);
   redirect(`/games/${res.data.slug}`);
 }
 
