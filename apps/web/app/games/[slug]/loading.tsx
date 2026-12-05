@@ -21,7 +21,7 @@ export default function Loading() {
             <SkelPostList count={2} cover={false} />
           </section>
         </div>
-        <div className="game-side">
+        <div className="game-side hide-sm">
           <Skel h={340} r="var(--radius-lg)" />
         </div>
       </div>

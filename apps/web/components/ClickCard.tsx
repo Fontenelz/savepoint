@@ -1,29 +1,20 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
 /**
  * Moldura clicável dos posts (review e checkpoint), igual em todo o site: clique em área "vazia"
  * abre a página do item; links, botões e campos seguem normais.
- * Como um <Link>, pré-carrega a página quando o card aparece na tela (o clique abre na hora,
- * com o esqueleto do `loading.tsx`, enquanto os dados chegam).
+ *
+ * Pré-carregamento em dois níveis:
+ * - o <Link> oculto faz o pré-carregamento padrão do Next quando o card aparece na tela — só até o
+ *   esqueleto (`loading.tsx`), barato: o clique abre na hora enquanto os dados chegam;
+ * - mouse em cima do card (intenção de clicar) pré-carrega a página inteira.
  */
 export function ClickCard({ href, children }: { href: string; children: ReactNode }) {
   const router = useRouter();
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver((entries) => {
-      if (!entries[0]?.isIntersecting) return;
-      router.prefetch(href);
-      io.disconnect();
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [router, href]);
 
   function open(e: MouseEvent) {
     const target = e.target as HTMLElement;
@@ -35,7 +26,10 @@ export function ClickCard({ href, children }: { href: string; children: ReactNod
   }
 
   return (
-    <div ref={ref} className="post-card" onClick={open}>
+    <div className="post-card" onClick={open} onMouseEnter={() => router.prefetch(href)}>
+      <Link href={href} className="sr-only" tabIndex={-1} aria-hidden>
+        Abrir
+      </Link>
       {children}
     </div>
   );
