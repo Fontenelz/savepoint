@@ -8,7 +8,7 @@ import { Icon } from './Icon';
  * Botão "Compartilhar" (review, lista): menu nativo no celular, cópia do link no desktop.
  * `compact`: só o ícone, no rodapé do card de review (mesmo estilo da curtida).
  */
-export function ShareButton({ path, title, compact = false }: { path: string; title: string; compact?: boolean }) {
+export function ShareButton({ path, compact = false }: { path: string; compact?: boolean }) {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
@@ -18,7 +18,7 @@ export function ShareButton({ path, title, compact = false }: { path: string; ti
   }, [feedback]);
 
   async function onClick() {
-    const res = await shareLink(path, title);
+    const res = await shareLink(path);
     if (res === 'copied') setFeedback(compact ? 'Copiado ✓' : 'Link copiado ✓');
     else if (res === 'error') setFeedback('Não foi possível copiar');
   }
