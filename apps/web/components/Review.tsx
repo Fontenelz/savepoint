@@ -1,4 +1,4 @@
-import { PLAY_STATUS_LABEL, type ReviewView } from '@savepoint/shared';
+import { PLAY_STATUS_LABEL, type ReviewView, type UserSummary } from '@savepoint/shared';
 import Link from 'next/link';
 import { reviewPath, shortDate } from '@/lib/format';
 import { Poster, Stars, UserLink } from './bits';
@@ -12,10 +12,13 @@ export function Review({
   log,
   showGame = true,
   canLike,
+  viewer,
 }: {
   log: ReviewView;
   showGame?: boolean;
   canLike: boolean;
+  /** Quem está logado: foto na caixa de resposta. */
+  viewer?: UserSummary | null;
 }) {
   return (
     <article className={`review ${showGame ? '' : 'no-cover'}`}>
@@ -49,7 +52,7 @@ export function Review({
           ) : (
             <p className="review-body">{log.review}</p>
           ))}
-        <ReviewThread logId={log.id} initialCount={log.commentCount} canReply={canLike}>
+        <ReviewThread logId={log.id} initialCount={log.commentCount} canReply={canLike} viewer={viewer} replyTo={log.user.username}>
           <LikeButton logId={log.id} initialLiked={log.viewerLiked} initialCount={log.likeCount} enabled={canLike} />
           <ShareButton path={reviewPath(log)} title={`Review de ${log.game.title} por ${log.user.displayName}`} compact />
           <span className="foot-meta">

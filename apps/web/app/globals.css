@@ -4954,17 +4954,101 @@ html:has(.sheet[open]) {
   margin-top: 24px;
 }
 
+/* Coluna direita do feed: caixas no estilo do X (Quem seguir, Top 5 em alta) */
+.feed-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+}
+
+.side-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.side-box h2 {
+  margin: 0;
+  font: 800 19px/1.2 var(--font-display);
+}
+
+.side-box > p {
+  margin: 0;
+}
+
+.side-follow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.side-follow-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.side-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 -16px;
+  padding: 0;
+  list-style: none;
+}
+
+.side-top a {
+  display: grid;
+  gap: 2px;
+  padding: 9px 16px;
+  transition: background 0.15s;
+}
+
+@media (hover: hover) {
+  .side-top a:hover {
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+
+.side-top b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.side-top-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.side-more {
+  justify-self: start;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.side-more:hover {
+  text-decoration: underline;
+}
+
 .feed-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Card do feed: o card de review da home (capa à esquerda), clicável como um todo */
 .feed-card {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 64px;
-  gap: 12px;
-  padding: 14px 12px 4px;
   margin: 0 -12px;
+  padding: 0 12px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
   transition: background 0.15s;
@@ -4976,107 +5060,8 @@ html:has(.sheet[open]) {
   }
 }
 
-.fc-avatar {
-  align-self: start;
-}
-
-.fc-body {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.fc-head {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  margin: 0;
-  min-width: 0;
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.fc-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.fc-name:hover,
-.fc-time:hover {
-  text-decoration: underline;
-}
-
-.fc-handle {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
-
-.fc-time {
-  flex: none;
-}
-
-.fc-kind {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-}
-
-.fc-extra {
-  font-size: 12px;
-}
-
-.fc-text {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--text);
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-  /* Texto longo fica cortado no feed; a página do item mostra inteiro. */
-  display: -webkit-box;
-  -webkit-line-clamp: 6;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.fc-verb {
-  color: var(--text-2);
-}
-
-.feed-card .spoiler summary {
-  font-size: 14px;
-}
-
-.feed-card .review-foot {
-  margin-top: 0;
-}
-
-/* Jogo à direita: capa + título */
-.fc-game {
-  align-self: start;
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.fc-game span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 11px;
-  line-height: 1.3;
-  color: var(--muted);
-  text-align: center;
-}
-
-.fc-game:hover span {
-  color: var(--text);
+.feed-card .review {
+  border-bottom: 0;
 }
 
 .feed-end {
@@ -5098,10 +5083,8 @@ html:has(.sheet[open]) {
   }
 
   .feed-card {
-    grid-template-columns: 40px minmax(0, 1fr) 52px;
-    gap: 10px;
     margin: 0 calc(var(--gutter) * -1);
-    padding: 12px var(--gutter) 2px;
+    padding: 0 var(--gutter);
   }
 }
 
