@@ -5357,3 +5357,28 @@ html:has(.sheet[open]) {
     display: none;
   }
 }
+
+/* Menu do ícone de compartilhar (review): abre para a direita, o ícone fica à esquerda do rodapé. */
+.share-menu {
+  display: inline-flex;
+}
+
+.share-menu-panel {
+  left: -6px;
+  right: auto;
+  top: calc(100% + 6px);
+  z-index: 20;
+  min-width: 200px;
+}
+
+.share-menu-panel button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.share-menu-panel button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}

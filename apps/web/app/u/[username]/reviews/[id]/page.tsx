@@ -10,7 +10,6 @@ import { Icon, STATUS_COLOR, STATUS_ICON } from '@/components/Icon';
 import { LikeButton } from '@/components/LikeButton';
 import { ReviewThread } from '@/components/ReviewThread';
 import { ShareButton } from '@/components/ShareButton';
-import { StoryButton } from '@/components/StoryButton';
 import { apiOrNotFound } from '@/lib/api';
 import { reviewPath, shortDate } from '@/lib/format';
 import { getViewer } from '@/lib/session';
@@ -120,8 +119,7 @@ export default async function ReviewPage({ params }: Props) {
               initialCount={review.likeCount}
               enabled={Boolean(viewer)}
             />
-            <ShareButton path={path} compact />
-            <StoryButton path={`${path}/story`} fileName={`savepoint-${review.game.slug}.png`} />
+            <ShareButton path={path} compact story={{ path: `${path}/story`, fileName: `savepoint-${review.game.slug}.png` }} />
           </ReviewThread>
         </div>
       </article>
