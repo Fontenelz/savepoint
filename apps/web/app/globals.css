@@ -2282,6 +2282,11 @@ a.chip:hover {
   color: var(--text);
 }
 
+/* Ícones das abas do perfil: só no celular (ver @media max-width 760px) */
+.tabs .tab-ico {
+  display: none;
+}
+
 .favorites {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3346,6 +3351,12 @@ a.chip:hover {
     padding-top: 28px;
   }
 
+  /* Foto em cima, informações embaixo ocupando a largura toda */
+  .profile-id {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+
   .profile-head > .avatar {
     --size: 64px !important;
   }
@@ -3381,6 +3392,24 @@ a.chip:hover {
 
   .tabs a {
     padding: 8px 11px;
+  }
+
+  /* Abas do perfil: ícone nas inativas; ícone + nome na ativa */
+  .tabs a:has(.tab-ico) {
+    display: inline-flex;
+    flex: 1 0 auto; /* dividem a largura da caixa, como os nomes faziam */
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tabs .tab-ico {
+    display: block;
+    flex: none;
+  }
+
+  .tabs a:not(.on) .tab-label {
+    display: none;
   }
 
   .two-col {
