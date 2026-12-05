@@ -1,7 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { Icon } from './Icon';
+import { useBack } from './NavHistory';
 import { OPEN_SHEET_EVENT } from './GameActions';
 
 /**
@@ -9,14 +9,8 @@ import { OPEN_SHEET_EVENT } from './GameActions';
  * que abre a folha de ações do painel.
  */
 export function GameTopBar() {
-  const router = useRouter();
-
-  function back() {
-    // Veio de outra página do site: volta para ela. Link direto (ex.: do WhatsApp): vai ao catálogo.
-    const sameSite = document.referrer && new URL(document.referrer).origin === window.location.origin;
-    if (sameSite && window.history.length > 1) router.back();
-    else router.push('/games');
-  }
+  // Veio de outra página do site: volta para ela. Link direto (ex.: do WhatsApp): vai ao catálogo.
+  const back = useBack('/games');
 
   return (
     <div className="game-topbar">
