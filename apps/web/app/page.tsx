@@ -9,6 +9,7 @@ import { TopRanking } from '@/components/TopRanking';
 import { Review } from '@/components/Review';
 import { api } from '@/lib/api';
 import { getViewer } from '@/lib/session';
+import { toUserSummary } from '@/lib/user';
 import { SITE_DESCRIPTION, publicPageMeta } from '@/lib/site';
 
 const homeMeta = publicPageMeta({ title: 'Savepoint — seu diário de jogos', description: SITE_DESCRIPTION, path: '/', ownImage: true });
@@ -17,6 +18,8 @@ export const metadata: Metadata = { ...homeMeta, title: { absolute: homeMeta.tit
 
 export default async function HomePage() {
   const [viewer, home] = await Promise.all([getViewer(), api<HomeData>('/home')]);
+  // Para os componentes cliente vai só o resumo público (sem e-mail).
+  const me = toUserSummary(viewer);
   const queue = viewer ? await api<QueueData>(`/users/${viewer.username}/queue`).catch(() => null) : null;
   // Um jogo por vez na fileira dos amigos (registros repetidos/replays viram uma capa só).
   const seen = new Set<string>();
@@ -142,14 +145,14 @@ export default async function HomePage() {
           <section className="section">
             <SectionHead title="Reviews populares" />
             {home.popularReviews.map((log) => (
-              <Review key={log.id} log={log} canLike={Boolean(viewer)} />
+              <Review key={log.id} log={log} viewer={me} />
             ))}
             {home.recentReviews.length > 0 && (
               <>
                 <div style={{ height: 24 }} />
                 <SectionHead title="Recém-escritas" />
                 {home.recentReviews.map((log) => (
-                  <Review key={log.id} log={log} canLike={Boolean(viewer)} />
+                  <Review key={log.id} log={log} viewer={me} />
                 ))}
               </>
             )}

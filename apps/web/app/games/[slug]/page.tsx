@@ -76,6 +76,8 @@ const SOURCE_LABEL: Record<CatalogSource, string> = {
 export default async function GamePage({ params }: Props) {
   const { slug } = await params;
   const [viewer, game] = await Promise.all([getViewer(), apiOrNotFound<GameDetail>(`/games/${slug}`)]);
+  // Para os componentes cliente vai só o resumo público (sem e-mail).
+  const me = toUserSummary(viewer);
   const myLists = viewer ? await api<ListSummary[]>(`/users/${viewer.username}/lists`) : [];
   const { stats } = game;
   // "Jogaram" = na estante, menos quem só quer jogar (inclui quem veio da Steam só com horas).
@@ -250,7 +252,7 @@ export default async function GamePage({ params }: Props) {
                 )}
               </div>
             ) : (
-              game.popularReviews.map((log) => <Review key={log.id} log={log} showGame={false} canLike={Boolean(viewer)} />)
+              game.popularReviews.map((log) => <Review key={log.id} log={log} showGame={false} viewer={me} />)
             )}
           </section>
 
@@ -258,7 +260,7 @@ export default async function GamePage({ params }: Props) {
             <section className="section">
               <SectionHead title="Reviews recentes" />
               {game.recentReviews.map((log) => (
-                <Review key={log.id} log={log} showGame={false} canLike={Boolean(viewer)} />
+                <Review key={log.id} log={log} showGame={false} viewer={me} />
               ))}
             </section>
           )}
@@ -304,7 +306,7 @@ export default async function GamePage({ params }: Props) {
             initialSave={game.viewerSave}
             endlessHint={game.endlessHint}
             loggedIn={Boolean(viewer)}
-            viewer={toUserSummary(viewer)}
+            viewer={me}
             myLists={myLists.map((l) => ({ id: l.id, title: l.title }))}
           />
 

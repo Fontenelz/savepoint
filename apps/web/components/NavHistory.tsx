@@ -27,26 +27,42 @@ function setDepth(n: number) {
   }
 }
 
+/** Página carregada do zero por recarregar (F5) ou pelo voltar/avançar: o histórico da aba continua valendo. */
+function continuesHistory() {
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  return nav?.type === 'reload' || nav?.type === 'back_forward';
+}
+
 /** Fica no layout raiz: acompanha as trocas de página. */
 export function NavHistory() {
   const pathname = usePathname();
-  const first = useRef(true);
-  const popped = useRef(false);
+  // Último caminho já contado: a primeira página não conta, e o mesmo caminho não conta duas vezes
+  // (o React roda efeitos em dobro no modo estrito do dev).
+  const counted = useRef<string | null>(null);
+  // URL do último voltar/avançar do navegador. Guardar a URL (e não só "houve popstate") evita
+  // contar errado quando o popstate não troca de página (ex.: só a ?query mudou): sem isso, a
+  // próxima navegação normal seria tomada como "voltar" e subtrairia em vez de somar.
+  const poppedTo = useRef<string | null>(null);
 
   useEffect(() => {
-    const onPop = () => (popped.current = true);
+    const onPop = () => (poppedTo.current = location.pathname);
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   useEffect(() => {
-    // Primeira página da aba (ou recarregada): não conta.
-    if (first.current) {
-      first.current = false;
+    if (counted.current === pathname) return;
+    if (counted.current === null) {
+      counted.current = pathname;
+      // Entrada nova no site (link direto, aba nova — que herda o sessionStorage da aba de origem):
+      // não há página anterior do site. Recarregar ou voltar para cá mantém a contagem.
+      if (!continuesHistory()) setDepth(0);
       return;
     }
-    setDepth(depth() + (popped.current ? -1 : 1));
-    popped.current = false;
+    counted.current = pathname;
+    const popped = poppedTo.current === pathname;
+    poppedTo.current = null;
+    setDepth(depth() + (popped ? -1 : 1));
   }, [pathname]);
 
   return null;
