@@ -9,3 +9,9 @@ next-env.d.ts
 coverage
 .DS_Store
 .vercel
+
+# Configuração local de ferramentas (Claude Code, MCP)
+.claude/
+.mcp.json
+skills-lock.json
+apps/web/AGENTS.md
