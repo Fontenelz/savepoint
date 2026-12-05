@@ -2183,6 +2183,13 @@ a.chip:hover {
 }
 
 /* Selo da conta Steam vinculada (ou convite para conectar, no próprio perfil) */
+/* Só no celular (ver o bloco do perfil em @media max-width 760px) */
+.profile-banner,
+.hud-break,
+.profile-buttons {
+  display: none;
+}
+
 .steam-badge {
   display: inline-flex;
   align-items: center;
@@ -3340,16 +3347,35 @@ a.chip:hover {
     margin-top: 28px;
   }
 
-  /* Perfil no celular (estilo app do X): foto e botão na 1ª linha; nome, @, bio e Steam na
-     largura toda embaixo; contadores em linha, quebrando quando não cabem. */
+  /* Perfil no celular (estilo app do X): capa no topo, foto sobreposta, nome/@/bio/Steam na
+     largura toda, contadores em duas linhas, botões de largura cheia e abas sublinhadas. */
+  .profile-banner {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: 120px;
+    margin: 0 calc(var(--gutter) * -1);
+    background: linear-gradient(135deg, hsl(var(--hue, 220) 45% 32%), hsl(calc(var(--hue, 220) + 50) 40% 16%));
+  }
+
+  .profile-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, rgb(13 14 18 / 0.55));
+  }
+
   .profile-head {
     position: relative;
-    gap: 14px;
-    padding-top: 24px;
+    gap: 12px;
+    margin-top: -44px;
+    padding-top: 0;
   }
 
   .profile-head > .avatar {
-    --size: 72px !important;
+    --size: 88px !important;
+    box-shadow: 0 0 0 4px var(--bg);
   }
 
   .profile-id {
@@ -3358,7 +3384,7 @@ a.chip:hover {
   }
 
   .profile-id h1 {
-    font-size: 22px;
+    font-size: 24px;
     line-height: 1.2;
     column-gap: 0;
     row-gap: 2px;
@@ -3367,14 +3393,7 @@ a.chip:hover {
   /* @ na linha de baixo do nome */
   .profile-id .handle {
     flex: 0 0 100%;
-  }
-
-  /* Editar perfil / Seguir: à direita, centralizado na altura da foto (24px + 72px/2) */
-  .profile-action {
-    position: absolute;
-    top: 60px;
-    right: 0;
-    transform: translateY(-50%);
+    font-size: 14px;
   }
 
   .profile-id p {
@@ -3387,6 +3406,12 @@ a.chip:hover {
     gap: 6px 16px;
     width: 100%;
     overflow: visible;
+  }
+
+  .hud-break {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
   }
 
   .hud a,
@@ -3411,8 +3436,33 @@ a.chip:hover {
     letter-spacing: 0;
   }
 
-  /* Abas: esmaecem na borda direita (mostra que rolam); o respiro no fim tira a última do esmaecido */
+  /* Compartilhar + Editar perfil/Seguir: largura cheia, arredondados (como no X) */
+  .profile-buttons {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .profile-buttons .btn {
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    border-radius: 999px;
+    font-size: 14px;
+  }
+
+  /* Abas sublinhadas, como as do Feed: sem caixa, de borda a borda */
   .tabs {
+    gap: 0;
+    margin: 20px calc(var(--gutter) * -1) 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
     mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
   }
 
@@ -3422,7 +3472,34 @@ a.chip:hover {
   }
 
   .tabs a {
-    padding: 8px 11px;
+    position: relative;
+    flex: 1 0 auto;
+    padding: 14px 14px;
+    border-radius: 0;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .tabs a.on {
+    background: none;
+  }
+
+  .tabs a.on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--accent);
+    transform: translateX(-50%);
+  }
+
+  /* Top 4 maior: 2 por linha */
+  .favorites {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .two-col {
