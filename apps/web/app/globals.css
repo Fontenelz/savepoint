@@ -3344,7 +3344,12 @@ a.chip:hover {
   .profile-head {
     gap: 16px;
     padding-top: 28px;
-    align-items: flex-start; /* foto alinhada ao topo do nome, não ao meio do bloco */
+  }
+
+  /* Foto em cima, informações embaixo ocupando a largura toda */
+  .profile-id {
+    flex: 0 0 100%;
+    min-width: 0;
   }
 
   .profile-head > .avatar {
