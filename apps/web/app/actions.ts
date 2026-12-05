@@ -21,6 +21,7 @@ import {
   type ViewerSave,
   type UserGameState,
 } from '@savepoint/shared';
+import { checkBotId } from 'botid/server';
 import { revalidatePath, updateTag } from 'next/cache';
 import { TAGS } from '@/lib/cached';
 import { cookies } from 'next/headers';
@@ -46,6 +47,13 @@ async function startSession(auth: AuthResponse) {
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
+/** Vercel BotID (só funciona na Vercel; em dev sempre responde "humano"). Rotas em instrumentation-client.ts. */
+const BOT_ERROR = 'Não foi possível confirmar que você é uma pessoa. Recarregue a página e tente de novo.';
+async function isBot() {
+  const { isBot } = await checkBotId();
+  return isBot;
+}
+
 /**
  * Depois de mudar algo de um jogo: renova a página e o cache público dele (média, reviews, listas,
  * contagens). `updateTag` faz quem mudou já ver o resultado na próxima tela.
@@ -56,6 +64,7 @@ function touchGame(slug: string) {
 }
 
 export async function loginAction(_: FormState, form: FormData): Promise<FormState> {
+  if (await isBot()) return { error: BOT_ERROR };
   const parsed = loginSchema.safeParse({ login: form.get('login'), password: form.get('password') });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const res = await run(() => api<AuthResponse>('/auth/login', { method: 'POST', json: parsed.data }));
@@ -65,6 +74,7 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
 }
 
 export async function registerAction(_: FormState, form: FormData): Promise<FormState> {
+  if (await isBot()) return { error: BOT_ERROR };
   const parsed = registerSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const res = await run(() => api<AuthResponse>('/auth/register', { method: 'POST', json: parsed.data }));
@@ -246,6 +256,7 @@ export async function addToListAction(listId: string, gameId: string, slug: stri
 // ─── Catálogo ────────────────────────────────────────────────────────────────
 
 export async function createGameAction(_: FormState, form: FormData): Promise<FormState> {
+  if (await isBot()) return { error: BOT_ERROR };
   const num = (k: string) => (form.get(k) ? Number(form.get(k)) : null);
   const str = (k: string) => (String(form.get(k) ?? '').trim() || null);
   const parsed = createGameSchema.safeParse({

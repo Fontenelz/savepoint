@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
 import { Big_Shoulders, Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
@@ -52,6 +53,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Web Vitals de quem usa o site de verdade (painel da Vercel → Speed Insights). Lê a rota: fica no Suspense. */}
         <Suspense fallback={null}>
           <SpeedInsights />
+        </Suspense>
+        {/* Visitas e páginas mais vistas (painel da Vercel → Analytics). Lê a rota: fica no Suspense. */}
+        <Suspense fallback={null}>
+          <Analytics />
         </Suspense>
       </body>
     </html>
