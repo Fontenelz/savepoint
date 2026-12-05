@@ -25,12 +25,17 @@ export default async function ProfileLayout({
         <div className="profile-id">
           <h1>
             {user.displayName} <span className="handle">@{user.username}</span>
+            {/* Embrulhado para o celular poder levar o botão para a linha da foto (ver .profile-action) */}
             {profile.isMe ? (
-              <Link href="/settings" className="btn btn-sm">
-                Editar perfil
-              </Link>
+              <span className="profile-action">
+                <Link href="/settings" className="btn btn-sm">
+                  Editar perfil
+                </Link>
+              </span>
             ) : viewer ? (
-              <FollowButton username={user.username} initial={profile.viewerFollows} />
+              <span className="profile-action">
+                <FollowButton username={user.username} initial={profile.viewerFollows} />
+              </span>
             ) : null}
           </h1>
           {user.bio && <p>{user.bio}</p>}

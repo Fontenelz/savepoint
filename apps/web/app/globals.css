@@ -3340,43 +3340,85 @@ a.chip:hover {
     margin-top: 28px;
   }
 
-  /* Perfil: contadores em 5 colunas iguais */
+  /* Perfil no celular (estilo app do X): foto e botão na 1ª linha; nome, @, bio e Steam na
+     largura toda embaixo; contadores em linha, quebrando quando não cabem. */
   .profile-head {
-    gap: 16px;
-    padding-top: 28px;
+    position: relative;
+    gap: 14px;
+    padding-top: 24px;
   }
 
   .profile-head > .avatar {
-    --size: 64px !important;
+    --size: 72px !important;
+  }
+
+  .profile-id {
+    flex: 0 0 100%;
+    min-width: 0;
   }
 
   .profile-id h1 {
     font-size: 22px;
+    line-height: 1.2;
+    column-gap: 0;
+    row-gap: 2px;
+  }
+
+  /* @ na linha de baixo do nome */
+  .profile-id .handle {
+    flex: 0 0 100%;
+  }
+
+  /* Editar perfil / Seguir: à direita, centralizado na altura da foto (24px + 72px/2) */
+  .profile-action {
+    position: absolute;
+    top: 60px;
+    right: 0;
+    transform: translateY(-50%);
+  }
+
+  .profile-id p {
+    margin-top: 10px;
   }
 
   .hud {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
     width: 100%;
     overflow: visible;
   }
 
   .hud a,
   .hud div {
-    padding: 2px 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 0;
+    border-left: 0;
+    text-align: left;
   }
 
   .hud b {
-    font-size: 18px;
+    display: inline;
+    font-size: 15px;
+    font-weight: 700;
   }
 
   .hud span {
-    display: block;
-    font-size: 8.5px;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 13px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* Abas: esmaecem na borda direita (mostra que rolam); o respiro no fim tira a última do esmaecido */
+  .tabs {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+
+  .tabs::after {
+    content: "";
+    flex: 0 0 20px;
   }
 
   .tabs a {
