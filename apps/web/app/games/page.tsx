@@ -1,4 +1,4 @@
-import type { CatalogMeta, GameSummary, Paginated, ViewerGameMark } from '@savepoint/shared';
+import type { ViewerGameMark } from '@savepoint/shared';
 import { formatAvg } from '@savepoint/shared';
 import type { Metadata } from 'next';
 import { publicPageMeta } from '@/lib/site';
@@ -7,6 +7,7 @@ import { Empty, Pagination, Poster, Stars } from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { getViewer } from '@/lib/session';
 import { api } from '@/lib/api';
+import { cachedGames, cachedMeta } from '@/lib/cached';
 
 export const metadata: Metadata = publicPageMeta({
   title: 'Jogos',
@@ -21,12 +22,11 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(sp)) if (v) params.set(k, v);
 
-  const [meta, data] = await Promise.all([
-    api<CatalogMeta>('/meta'),
-    api<Paginated<GameSummary>>(`/games?${params}`),
-  ]);
+  // Catálogo e filtros vêm do cache (iguais para todos); só as marcas abaixo são de quem está vendo.
+  const [metaOrNull, dataOrNull, viewer] = await Promise.all([cachedMeta(), cachedGames(params.toString()), getViewer()]);
+  const meta = metaOrNull ?? { genres: [], platforms: [] };
+  const data = dataOrNull ?? { items: [], total: 0, page: 1, pageSize: 48, totalPages: 1 };
   // Marcas do usuário logado (status, nota, like, listas) para os jogos desta página
-  const viewer = await getViewer();
   const marks: Record<string, ViewerGameMark> =
     viewer && data.items.length
       ? await api<Record<string, ViewerGameMark>>(`/library/marks?ids=${data.items.map((g) => g.id).join(',')}`).catch(() => ({}))

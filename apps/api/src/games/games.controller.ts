@@ -41,6 +41,13 @@ export class GamesController {
     return this.games.detail(slug, user?.id);
   }
 
+  /** Só o que é de quem está logado na página do jogo (estante, save, amigos, curtidas). */
+  @Get('games/:slug/me')
+  @Auth()
+  viewerPart(@Param('slug') slug: string, @CurrentUser() user: AuthUser) {
+    return this.games.viewerPart(slug, user.id);
+  }
+
   /** Cadastro colaborativo (estilo Skoob): o catálogo não depende de API externa. */
   @Post('games')
   @Auth()

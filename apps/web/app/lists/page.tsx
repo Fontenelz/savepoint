@@ -1,10 +1,8 @@
-import type { ListSummary, Paginated } from '@savepoint/shared';
 import type { Metadata } from 'next';
 import { publicPageMeta } from '@/lib/site';
 import Link from 'next/link';
 import { Empty, ListCard, Pagination } from '@/components/bits';
-import { api } from '@/lib/api';
-import { getViewer } from '@/lib/session';
+import { cachedLists } from '@/lib/cached';
 
 export const metadata: Metadata = publicPageMeta({
   title: 'Listas',
@@ -14,7 +12,8 @@ export const metadata: Metadata = publicPageMeta({
 
 export default async function ListsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const { page = '1' } = await searchParams;
-  const [viewer, data] = await Promise.all([getViewer(), api<Paginated<ListSummary>>(`/lists?page=${page}`)]);
+  // Igual para todos (vem do cache); "Criar lista" leva ao login quem não entrou (a própria /lists/new redireciona).
+  const data = (await cachedLists(page)) ?? { items: [], total: 0, page: 1, pageSize: 24, totalPages: 1 };
 
   return (
     <div className="shell">
@@ -23,7 +22,7 @@ export default async function ListsPage({ searchParams }: { searchParams: Promis
           <h1 className="page-title">Listas</h1>
           <p>Coleções, rankings e recomendações feitas pela comunidade.</p>
         </div>
-        <Link href={viewer ? '/lists/new' : '/login?next=/lists/new'} className="btn btn-primary">
+        <Link href="/lists/new" className="btn btn-primary">
           Criar lista
         </Link>
       </div>

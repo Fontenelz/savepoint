@@ -1,6 +1,18 @@
-import { PLAY_STATUS_LABEL, canRate, formatAvg, formatHours, type CatalogSource, type GameDetail, type ListSummary } from '@savepoint/shared';
+import {
+  PLAY_STATUS_LABEL,
+  canRate,
+  formatAvg,
+  formatHours,
+  type CatalogSource,
+  type GameDetail,
+  type GameViewerPart,
+  type ListSummary,
+  type ReviewView,
+} from '@savepoint/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense, cache } from 'react';
 import { Avatar, Histogram, ListCard, Poster, SectionHead, ShelfBar, Stars } from '@/components/bits';
 import { GameActions, OpenLogButton } from '@/components/GameActions';
 import { FallbackImg } from '@/components/FallbackImg';
@@ -9,10 +21,12 @@ import { GameTopBar } from '@/components/GameTopBar';
 import { Icon, STATUS_COLOR } from '@/components/Icon';
 import { Review } from '@/components/Review';
 import { Slider } from '@/components/Slider';
-import { api, apiOrNotFound } from '@/lib/api';
+import { api } from '@/lib/api';
+import { cachedGame } from '@/lib/cached';
 import { plural } from '@/lib/format';
-import { viewerWith } from '@/lib/session';
+import { tokenUsername, viewerWith } from '@/lib/session';
 import { toUserSummary } from '@/lib/user';
+import { Skel } from '@/components/Skeleton';
 import { SITE_URL, metaDescription, publicPageMeta } from '@/lib/site';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -20,8 +34,9 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   try {
-    // Mesma requisição da página (o Next reaproveita a resposta); só campos públicos são usados.
-    const g = await api<GameDetail>(`/games/${slug}`);
+    // Mesmo cache da página: não faz outra requisição.
+    const g = await cachedGame(slug);
+    if (!g) return { title: 'Jogo' };
     return publicPageMeta({
       title: `${g.title}${g.releaseYear ? ` (${g.releaseYear})` : ''}`,
       description: metaDescription(g.summary, `${g.title} no Savepoint: notas da comunidade, reviews e quem está jogando.`),
@@ -73,15 +88,28 @@ const SOURCE_LABEL: Record<CatalogSource, string> = {
   RAWG: 'importado da RAWG',
 };
 
-export default async function GamePage({ params }: Props) {
-  const { slug } = await params;
-  // Suas listas (para "Adicionar a uma lista") vêm junto com quem está logado, em paralelo.
-  const [[viewer, myLists], game] = await Promise.all([
+/**
+ * O que é de quem está logado: estante, save, amigos, reviews curtidas e listas (para "Adicionar a
+ * uma lista"). Tudo em paralelo e uma vez por requisição, dividido entre as partes da página.
+ */
+const getPersonal = cache(async (slug: string) => {
+  const hasToken = Boolean(await tokenUsername());
+  const [[viewer, myLists], part] = await Promise.all([
     viewerWith((u) => api<ListSummary[]>(`/users/${encodeURIComponent(u)}/lists`), [] as ListSummary[]),
-    apiOrNotFound<GameDetail>(`/games/${slug}`),
+    hasToken ? api<GameViewerPart>(`/games/${encodeURIComponent(slug)}/me`).catch(() => null) : null,
   ]);
   // Para os componentes cliente vai só o resumo público (sem e-mail).
-  const me = toUserSummary(viewer);
+  return { viewer, me: toUserSummary(viewer), myLists, part: viewer ? part : null };
+});
+
+/**
+ * Página do jogo com Cache Components: a parte pública vem do cache (igual para todos, sem
+ * esperar a API); as partes de quem está logado entram por streaming, cada uma no seu <Suspense>.
+ */
+export default async function GamePage({ params }: Props) {
+  const { slug } = await params;
+  const game = await cachedGame(slug);
+  if (!game) notFound();
   const { stats } = game;
   // "Jogaram" = na estante, menos quem só quer jogar (inclui quem veio da Steam só com horas).
   const played = Math.max(0, stats.playerCount - stats.statusCounts.BACKLOG);
@@ -217,56 +245,14 @@ export default async function GamePage({ params }: Props) {
 
           {game.summary && <p className="game-summary">{game.summary}</p>}
 
-          {game.friends.length > 0 && (
-            <section className="section">
-              <SectionHead title="Quem você segue" />
-              <div className="friends-strip">
-                {game.friends.map((f) => (
-                  <Link key={f.user.id} href={`/u/${f.user.username}`} className="friend" title={f.user.displayName}>
-                    <Avatar user={f.user} size={40} />
-                    {f.rating ? (
-                      <Stars rating={f.rating} className="mono" />
-                    ) : f.status ? (
-                      <span style={{ color: STATUS_COLOR[f.status] }}>{PLAY_STATUS_LABEL[f.status]}</span>
-                    ) : null}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
+          <Suspense fallback={null}>
+            <GameFriends slug={game.slug} />
+          </Suspense>
 
-          <section className="section" id="reviews">
-            <SectionHead title="Reviews populares" />
-            {game.popularReviews.length === 0 && game.recentReviews.length === 0 ? (
-              <div className="empty empty-reviews">
-                <Icon name="chat" size={22} />
-                <strong>Nenhuma review ainda</strong>
-                <p>
-                  {viewer && canRate(game.viewerSave?.status)
-                    ? `Conte o que achou de ${game.title} e seja a primeira voz por aqui.`
-                    : 'As reviews chegam quando alguém zera ou abandona o jogo. Até lá, registre sua jornada.'}
-                </p>
-                {viewer ? (
-                  <OpenLogButton>{canRate(game.viewerSave?.status) ? 'Escrever a primeira review' : 'Novo checkpoint'}</OpenLogButton>
-                ) : (
-                  <Link href={`/login?next=/games/${game.slug}`} className="btn btn-sm">
-                    Entrar para escrever
-                  </Link>
-                )}
-              </div>
-            ) : (
-              game.popularReviews.map((log) => <Review key={log.id} log={log} showGame={false} viewer={me} />)
-            )}
-          </section>
-
-          {game.recentReviews.length > 0 && (
-            <section className="section">
-              <SectionHead title="Reviews recentes" />
-              {game.recentReviews.map((log) => (
-                <Review key={log.id} log={log} showGame={false} viewer={me} />
-              ))}
-            </section>
-          )}
+          {/* Enquanto as suas curtidas chegam, as reviews aparecem na versão pública (sem piscar). */}
+          <Suspense fallback={<GameReviews game={game} personal={null} />}>
+            <PersonalReviews game={game} />
+          </Suspense>
 
           {game.lists.length > 0 && (
             <section className="section">
@@ -302,16 +288,9 @@ export default async function GamePage({ params }: Props) {
         </section>
 
         <aside className="game-side">
-          <GameActions
-            game={game}
-            platforms={game.platformList}
-            initial={game.viewer}
-            initialSave={game.viewerSave}
-            endlessHint={game.endlessHint}
-            loggedIn={Boolean(viewer)}
-            viewer={me}
-            myLists={myLists.map((l) => ({ id: l.id, title: l.title }))}
-          />
+          <Suspense fallback={<Skel h={340} r="var(--radius-lg)" className="hide-sm" />}>
+            <PersonalActions game={game} />
+          </Suspense>
 
           <div className="panel">
             <h3>
@@ -327,5 +306,92 @@ export default async function GamePage({ params }: Props) {
         </aside>
       </div>
     </>
+  );
+}
+
+async function GameFriends({ slug }: { slug: string }) {
+  const { part } = await getPersonal(slug);
+  if (!part?.friends.length) return null;
+  return (
+    <section className="section">
+      <SectionHead title="Quem você segue" />
+      <div className="friends-strip">
+        {part.friends.map((f) => (
+          <Link key={f.user.id} href={`/u/${f.user.username}`} className="friend" title={f.user.displayName}>
+            <Avatar user={f.user} size={40} />
+            {f.rating ? (
+              <Stars rating={f.rating} className="mono" />
+            ) : f.status ? (
+              <span style={{ color: STATUS_COLOR[f.status] }}>{PLAY_STATUS_LABEL[f.status]}</span>
+            ) : null}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+async function PersonalReviews({ game }: { game: GameDetail }) {
+  return <GameReviews game={game} personal={await getPersonal(game.slug)} />;
+}
+
+/** Reviews populares e recentes; com `personal`, marca as que a pessoa curtiu e libera curtir/responder. */
+function GameReviews({ game, personal }: { game: GameDetail; personal: Awaited<ReturnType<typeof getPersonal>> | null }) {
+  const viewer = personal?.viewer ?? null;
+  const me = personal?.me ?? null;
+  const liked = new Set(personal?.part?.likedReviewIds ?? []);
+  const withLike = (r: ReviewView): ReviewView => (liked.has(r.id) ? { ...r, viewerLiked: true } : r);
+  const save = personal?.part?.viewerSave;
+  return (
+    <>
+      <section className="section" id="reviews">
+        <SectionHead title="Reviews populares" />
+        {game.popularReviews.length === 0 && game.recentReviews.length === 0 ? (
+          <div className="empty empty-reviews">
+            <Icon name="chat" size={22} />
+            <strong>Nenhuma review ainda</strong>
+            <p>
+              {viewer && canRate(save?.status)
+                ? `Conte o que achou de ${game.title} e seja a primeira voz por aqui.`
+                : 'As reviews chegam quando alguém zera ou abandona o jogo. Até lá, registre sua jornada.'}
+            </p>
+            {viewer ? (
+              <OpenLogButton>{canRate(save?.status) ? 'Escrever a primeira review' : 'Novo checkpoint'}</OpenLogButton>
+            ) : (
+              <Link href={`/login?next=/games/${game.slug}`} className="btn btn-sm">
+                Entrar para escrever
+              </Link>
+            )}
+          </div>
+        ) : (
+          game.popularReviews.map((log) => <Review key={log.id} log={withLike(log)} showGame={false} viewer={me} />)
+        )}
+      </section>
+
+      {game.recentReviews.length > 0 && (
+        <section className="section">
+          <SectionHead title="Reviews recentes" />
+          {game.recentReviews.map((log) => (
+            <Review key={log.id} log={withLike(log)} showGame={false} viewer={me} />
+          ))}
+        </section>
+      )}
+    </>
+  );
+}
+
+async function PersonalActions({ game }: { game: GameDetail }) {
+  const { viewer, me, myLists, part } = await getPersonal(game.slug);
+  return (
+    <GameActions
+      game={game}
+      platforms={game.platformList}
+      initial={part?.viewer ?? null}
+      initialSave={part?.viewerSave ?? null}
+      endlessHint={game.endlessHint}
+      loggedIn={Boolean(viewer)}
+      viewer={me}
+      myLists={myLists.map((l) => ({ id: l.id, title: l.title }))}
+    />
   );
 }

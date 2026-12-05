@@ -6,6 +6,7 @@ import {
   type CatalogMeta,
   type CreateGameInput,
   type GameDetail,
+  type GameViewerPart,
   type GameQuery,
   type GameSummary,
   type HomeData,
@@ -84,6 +85,35 @@ export class GamesService {
       }),
     ]);
     return { genres, platforms };
+  }
+
+  /**
+   * Parte pessoal da página do jogo: as mesmas consultas de `detail` que dependem de quem vê,
+   * mais as reviews que a pessoa curtiu. Leve, para o site guardar o resto em cache.
+   */
+  async viewerPart(slug: string, viewerId: string): Promise<GameViewerPart> {
+    const game = await this.prisma.game.findUnique({ where: { slug }, select: { id: true } });
+    if (!game) throw new NotFoundException('Jogo não encontrado');
+    const [viewer, friends, viewerSave, likes] = await Promise.all([
+      this.prisma.userGame.findUnique({
+        where: { userId_gameId: { userId: viewerId, gameId: game.id } },
+        select: userGameStateSelect,
+      }),
+      this.prisma.userGame.findMany({
+        where: { gameId: game.id, user: { followers: { some: { followerId: viewerId } } } },
+        orderBy: { updatedAt: 'desc' },
+        take: 18,
+        select: { status: true, rating: true, liked: true, user: { select: userSummarySelect } },
+      }),
+      this.journey.viewerSave(viewerId, game.id),
+      this.prisma.reviewLike.findMany({ where: { userId: viewerId, save: { gameId: game.id } }, select: { saveId: true } }),
+    ]);
+    return {
+      viewer: viewer ? toUserGameState(viewer) : null,
+      viewerSave,
+      friends,
+      likedReviewIds: likes.map((l) => l.saveId),
+    };
   }
 
   async detail(slug: string, viewerId?: string): Promise<GameDetail> {

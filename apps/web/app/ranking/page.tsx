@@ -1,9 +1,9 @@
-import { formatAvg, type RankingData } from '@savepoint/shared';
+import { formatAvg } from '@savepoint/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Empty } from '@/components/bits';
 import { GameCover } from '@/components/GameCover';
-import { api } from '@/lib/api';
+import { cachedRanking } from '@/lib/cached';
 import { plural } from '@/lib/format';
 import { publicPageMeta } from '@/lib/site';
 
@@ -16,8 +16,11 @@ export const metadata: Metadata = publicPageMeta({
 const thousands = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
 const percent = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
+/** Página toda em cache (igual para todos): sai pronta da CDN e é refeita de hora em hora. */
 export default async function RankingPage() {
-  const { items, method } = await api<RankingData>('/ranking');
+  const data = await cachedRanking();
+  const items = data?.items ?? [];
+  const method = data?.method ?? { source: 'steam' as const, gamesWithoutSteam: 0 };
 
   return (
     <div className="shell">
@@ -51,7 +54,9 @@ export default async function RankingPage() {
 
       <div className="section">
         {items.length === 0 ? (
-          <Empty title="Ranking indisponível">Nenhum jogo do catálogo tem avaliações da Steam ainda.</Empty>
+          <Empty title="Ranking indisponível">
+            {data ? 'Nenhum jogo do catálogo tem avaliações da Steam ainda.' : 'Não foi possível carregar o ranking agora. Tente de novo em instantes.'}
+          </Empty>
         ) : (
           <ol className="ranking">
             {items.map((r) => (

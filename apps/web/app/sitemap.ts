@@ -3,8 +3,6 @@ import type { MetadataRoute } from 'next';
 import { publicApi } from '@/lib/public-api';
 import { SITE_URL } from '@/lib/site';
 
-// Gerado a cada pedido (listas são conteúdo de usuário: nada de cache).
-export const dynamic = 'force-dynamic';
 
 /** Percorre todas as páginas de um endpoint paginado da API (com um teto de segurança). */
 async function all<T>(path: string, maxPages = 200): Promise<T[]> {

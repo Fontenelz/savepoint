@@ -239,6 +239,18 @@ export interface GameDetail extends GameSummary {
   similar: GameSummary[];
 }
 
+/**
+ * Parte da página do jogo que é de quem está logado (`GET /games/:slug/me`). O resto da página
+ * (`GET /games/:slug` sem login) é igual para todos e fica em cache no site.
+ */
+export interface GameViewerPart {
+  viewer: UserGameState | null;
+  viewerSave: ViewerSave | null;
+  friends: FriendEntry[];
+  /** Reviews deste jogo que a pessoa curtiu (ids dos saves). */
+  likedReviewIds: string[];
+}
+
 export interface ProfileCounts {
   played: number;
   completed: number;

@@ -1,5 +1,6 @@
-import type { Viewer } from '@savepoint/shared';
 import Link from 'next/link';
+import { Suspense } from 'react';
+import { getViewer } from '@/lib/session';
 import { Icon } from './Icon';
 import { LogoFlag } from './LogoFlag';
 import { MobileDrawer } from './MobileDrawer';
@@ -17,43 +18,76 @@ export function Logo() {
   );
 }
 
-export function SiteHeader({ viewer: full }: { viewer: Viewer | null }) {
-  // Os menus são componentes cliente: o e-mail não precisa ir para o navegador.
-  const viewer = full ? (({ email: _email, ...rest }) => rest)(full) : null;
+/**
+ * Cabeçalho. A moldura (logo, menu, busca) é igual para todos e entra na casca estática da página;
+ * só as partes que dependem de quem está logado leem o cookie, cada uma no seu <Suspense>.
+ */
+export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="shell">
-        <MobileDrawer viewer={viewer} />
+        <Suspense
+          fallback={
+            <div className="drawer">
+              <span className="drawer-trigger" aria-hidden />
+            </div>
+          }
+        >
+          <HeaderDrawer />
+        </Suspense>
         <Logo />
         <nav className="nav" aria-label="Principal">
           <Link href="/games">Jogos</Link>
           <Link href="/ranking">Ranking</Link>
           <Link href="/lists">Listas</Link>
-          {viewer && <Link href="/feed">Feed</Link>}
+          <Suspense fallback={null}>
+            <HeaderFeedLink />
+          </Suspense>
         </nav>
         <form action="/games" className="header-search" role="search">
           <Icon name="search" size={14} />
           <input name="q" placeholder="Buscar jogos…" aria-label="Buscar jogos" />
         </form>
         <div className="header-user">
-          {viewer ? (
-            <>
-              <QuickLog />
-              <UserMenu viewer={viewer} />
-            </>
-          ) : (
-            <>
-              <Link href="/login" className="btn btn-ghost btn-sm header-login">
-                Entrar
-              </Link>
-              <Link href="/register" className="btn btn-primary btn-sm">
-                Criar conta
-              </Link>
-            </>
-          )}
+          <Suspense fallback={null}>
+            <HeaderUser />
+          </Suspense>
         </div>
       </div>
     </header>
+  );
+}
+
+/** Os menus são componentes cliente: o e-mail não precisa ir para o navegador. */
+async function clientViewer() {
+  const full = await getViewer();
+  return full ? (({ email: _email, ...rest }) => rest)(full) : null;
+}
+
+async function HeaderDrawer() {
+  return <MobileDrawer viewer={await clientViewer()} />;
+}
+
+async function HeaderFeedLink() {
+  return (await getViewer()) ? <Link href="/feed">Feed</Link> : null;
+}
+
+async function HeaderUser() {
+  const viewer = await clientViewer();
+  return viewer ? (
+    <>
+      <QuickLog />
+      <UserMenu viewer={viewer} />
+    </>
+  ) : (
+    <>
+      <Link href="/login" className="btn btn-ghost btn-sm header-login">
+        Entrar
+      </Link>
+      <Link href="/register" className="btn btn-primary btn-sm">
+        Criar conta
+      </Link>
+    </>
   );
 }
 
