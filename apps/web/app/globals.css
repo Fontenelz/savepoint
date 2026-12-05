@@ -3397,6 +3397,8 @@ a.chip:hover {
   /* Abas do perfil: ícone nas inativas; ícone + nome na ativa */
   .tabs a:has(.tab-ico) {
     display: inline-flex;
+    flex: 1 0 auto; /* dividem a largura da caixa, como os nomes faziam */
+    justify-content: center;
     align-items: center;
     gap: 6px;
   }
