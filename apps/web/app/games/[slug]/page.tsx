@@ -11,7 +11,7 @@ import { Review } from '@/components/Review';
 import { Slider } from '@/components/Slider';
 import { api, apiOrNotFound } from '@/lib/api';
 import { plural } from '@/lib/format';
-import { getViewer } from '@/lib/session';
+import { viewerWith } from '@/lib/session';
 import { toUserSummary } from '@/lib/user';
 import { SITE_URL, metaDescription, publicPageMeta } from '@/lib/site';
 
@@ -75,10 +75,13 @@ const SOURCE_LABEL: Record<CatalogSource, string> = {
 
 export default async function GamePage({ params }: Props) {
   const { slug } = await params;
-  const [viewer, game] = await Promise.all([getViewer(), apiOrNotFound<GameDetail>(`/games/${slug}`)]);
+  // Suas listas (para "Adicionar a uma lista") vêm junto com quem está logado, em paralelo.
+  const [[viewer, myLists], game] = await Promise.all([
+    viewerWith((u) => api<ListSummary[]>(`/users/${encodeURIComponent(u)}/lists`), [] as ListSummary[]),
+    apiOrNotFound<GameDetail>(`/games/${slug}`),
+  ]);
   // Para os componentes cliente vai só o resumo público (sem e-mail).
   const me = toUserSummary(viewer);
-  const myLists = viewer ? await api<ListSummary[]>(`/users/${viewer.username}/lists`) : [];
   const { stats } = game;
   // "Jogaram" = na estante, menos quem só quer jogar (inclui quem veio da Steam só com horas).
   const played = Math.max(0, stats.playerCount - stats.statusCounts.BACKLOG);
