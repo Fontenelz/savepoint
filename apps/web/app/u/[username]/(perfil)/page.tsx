@@ -11,6 +11,7 @@ import { QueueSection } from '@/components/QueueCarousel';
 import { Slider } from '@/components/Slider';
 import { getProfile } from '@/lib/profile';
 import { getViewer } from '@/lib/session';
+import { toUserSummary } from '@/lib/user';
 import { metaDescription, publicPageMeta } from '@/lib/site';
 
 type Props = { params: Promise<{ username: string }> };
@@ -38,6 +39,8 @@ export default async function ProfilePage({ params }: Props) {
     getViewer(),
     api<QueueData>(`/users/${encodeURIComponent(username)}/queue`),
   ]);
+  // Para os componentes cliente vai só o resumo público (sem e-mail).
+  const me = toUserSummary(viewer);
   const base = `/u/${profile.user.username}`;
   const ratingTotal = profile.histogram.reduce((a, b) => a + b, 0);
   const avg = ratingTotal ? profile.histogram.reduce((s, n, i) => s + n * (i + 1), 0) / ratingTotal : null;
@@ -88,7 +91,7 @@ export default async function ProfilePage({ params }: Props) {
           <section className="section">
             <SectionHead title="Reviews recentes" href={`${base}/reviews`} />
             {profile.recentReviews.map((log) => (
-              <Review key={log.id} log={log} canLike={Boolean(viewer)} />
+              <Review key={log.id} log={log} viewer={me} />
             ))}
           </section>
         )}

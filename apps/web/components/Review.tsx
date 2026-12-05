@@ -2,25 +2,29 @@ import { PLAY_STATUS_LABEL, type ReviewView, type UserSummary } from '@savepoint
 import Link from 'next/link';
 import { reviewPath, shortDate } from '@/lib/format';
 import { Poster, Stars, UserLink } from './bits';
+import { ClickCard } from './ClickCard';
 import { Icon, STATUS_COLOR, STATUS_ICON } from './Icon';
 import { LikeButton } from './LikeButton';
 import { ReviewThread } from './ReviewThread';
 import { ShareButton } from './ShareButton';
 
-/** Card de review (avaliação de um save) — usado na home, na página do jogo e no perfil. */
+/**
+ * Card de review (avaliação de um save) — o mesmo na home, no feed, na página do jogo e no perfil.
+ * Clicável como um todo (abre a página da review).
+ */
 export function Review({
   log,
   showGame = true,
-  canLike,
   viewer,
 }: {
   log: ReviewView;
   showGame?: boolean;
-  canLike: boolean;
-  /** Quem está logado: foto na caixa de resposta. */
-  viewer?: UserSummary | null;
+  /** Quem está logado (só o resumo público): curtir/responder e foto na caixa de resposta. */
+  viewer: UserSummary | null;
 }) {
+  const canLike = Boolean(viewer);
   return (
+    <ClickCard href={reviewPath(log)}>
     <article className={`review ${showGame ? '' : 'no-cover'}`}>
       {showGame && <Poster game={log.game} tip={false} />}
       <div>
@@ -65,5 +69,6 @@ export function Review({
         </ReviewThread>
       </div>
     </article>
+    </ClickCard>
   );
 }

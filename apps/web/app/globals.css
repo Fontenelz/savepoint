@@ -1250,9 +1250,35 @@ a.chip:hover {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Última review de cada grupo (não seguida por outra review) fica sem borda */
-.review:not(:has(+ .review)) {
+/* Moldura clicável dos posts (review e checkpoint, `ClickCard`): igual na home, feed, jogo e perfil */
+.post-card {
+  margin: 0 -12px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+@media (hover: hover) {
+  .post-card:hover {
+    background: rgb(255 255 255 / 0.025);
+  }
+}
+
+.post-card > .review {
   border-bottom: 0;
+}
+
+/* Último post de cada grupo (não seguido por outro) fica sem borda */
+.post-card:not(:has(+ .post-card)) {
+  border-bottom: 0;
+}
+
+@media (max-width: 760px) {
+  .post-card {
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 0 var(--gutter);
+  }
 }
 
 .review-head {
@@ -5045,24 +5071,6 @@ html:has(.sheet[open]) {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Card do feed: o card de review da home (capa à esquerda), clicável como um todo */
-.feed-card {
-  margin: 0 -12px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-@media (hover: hover) {
-  .feed-card:hover {
-    background: rgb(255 255 255 / 0.025);
-  }
-}
-
-.feed-card .review {
-  border-bottom: 0;
-}
 
 .feed-end {
   display: flex;
@@ -5080,11 +5088,6 @@ html:has(.sheet[open]) {
 
   .feed-tabs {
     margin: 0 calc(var(--gutter) * -1);
-  }
-
-  .feed-card {
-    margin: 0 calc(var(--gutter) * -1);
-    padding: 0 var(--gutter);
   }
 }
 
