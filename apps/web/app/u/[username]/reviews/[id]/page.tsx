@@ -120,7 +120,7 @@ export default async function ReviewPage({ params }: Props) {
               initialCount={review.likeCount}
               enabled={Boolean(viewer)}
             />
-            <ShareButton path={path} title={`Review de ${review.game.title} por ${review.user.displayName}`} compact />
+            <ShareButton path={path} compact />
             <StoryButton path={`${path}/story`} fileName={`savepoint-${review.game.slug}.png`} />
           </ReviewThread>
         </div>

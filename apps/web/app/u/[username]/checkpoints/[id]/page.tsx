@@ -138,7 +138,7 @@ export default async function CheckpointPage({ params }: Props) {
               target="checkpoint"
             />
             {cp.isPublic && (
-              <ShareButton path={checkpointPath(cp)} title={`${cp.user.displayName} ${checkpointVerb(cp)} ${cp.game.title}`} compact />
+              <ShareButton path={checkpointPath(cp)} compact />
             )}
           </ReviewThread>
         </div>

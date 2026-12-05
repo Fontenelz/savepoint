@@ -157,7 +157,7 @@ export function GameActions({
   /** Compartilhamento nativo no celular; no desktop, copia o link. */
   async function share() {
     setError(null);
-    const res = await shareLink(`/games/${game.slug}`, game.title);
+    const res = await shareLink(`/games/${game.slug}`);
     if (res === 'copied') setNotice('Link copiado ✓');
     else if (res === 'error') setError('Não foi possível copiar o link');
   }

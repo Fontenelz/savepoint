@@ -58,7 +58,7 @@ export function Review({
           ))}
         <ReviewThread logId={log.id} initialCount={log.commentCount} canReply={canLike} viewer={viewer} replyTo={log.user.username}>
           <LikeButton logId={log.id} initialLiked={log.viewerLiked} initialCount={log.likeCount} enabled={canLike} />
-          <ShareButton path={reviewPath(log)} title={`Review de ${log.game.title} por ${log.user.displayName}`} compact />
+          <ShareButton path={reviewPath(log)} compact />
           <span className="foot-meta">
             <Link href={reviewPath(log)} title="Link desta review">
               {shortDate(log.save.endedAt ?? log.createdAt)}
