@@ -5,6 +5,7 @@ import {
   ArrowSquareOut,
   ArrowUp,
   BookmarkSimple,
+  CalendarBlank,
   CaretLeft,
   ChatCircle,
   Check,
@@ -72,6 +73,7 @@ const ICONS = {
   more: DotsThree,
   back: CaretLeft,
   lock: Lock,
+  calendar: CalendarBlank,
 } satisfies Record<string, PhosphorIcon>;
 
 export type IconName = keyof typeof ICONS;
