@@ -1,7 +1,5 @@
-'use client';
-
-import { SteamLogo } from '@phosphor-icons/react';
 import Link from 'next/link';
+import { SteamIcon } from './SteamIcon';
 
 /**
  * Atalho "Conectar Steam" no cabeçalho, ao lado do "+", só para quem ainda não conectou.
@@ -16,7 +14,7 @@ export function SteamHeaderLink() {
       aria-label="Conectar Steam: importe seus jogos e horas jogadas"
       data-tip="Conectar Steam: importe seus jogos e horas"
     >
-      <SteamLogo size={18} weight="fill" />
+      <SteamIcon size={18} />
     </Link>
   );
 }
