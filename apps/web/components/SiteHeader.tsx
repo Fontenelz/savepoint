@@ -5,6 +5,7 @@ import { Icon } from './Icon';
 import { LogoFlag } from './LogoFlag';
 import { MobileDrawer } from './MobileDrawer';
 import { QuickLog } from './QuickLog';
+import { SteamHeaderLink } from './SteamHeaderLink';
 import { UserMenu } from './UserMenu';
 
 export { LogoFlag };
@@ -76,6 +77,8 @@ async function HeaderUser() {
   const viewer = await clientViewer();
   return viewer ? (
     <>
+      {/* === false: sem a informação (API antiga), não mostra. */}
+      {viewer.steamLinked === false && <SteamHeaderLink />}
       <QuickLog />
       <UserMenu viewer={viewer} />
     </>
