@@ -26,7 +26,7 @@ pnpm db:migrate
 pnpm db:seed      # catálogo + usuários demo + busca de capas (sync)
 pnpm dev          # web :3000, api :3333
 ```
-Login demo: `demo` / `savepoint123` (também `ana`, `bruno`, `carol`, `davi`, `elis`).
+Login demo: `demo` / `savepoint123` (também `ana`, `bruno`, `carol`, `davi`, `elis`). Não aparece mais na tela de login (removido em 14/12/2026) — só para desenvolvimento/testes.
 
 Env: `apps/api/.env` (DATABASE_URL, JWT_SECRET, IGDB opcional) e `apps/web/.env.local` (API_URL, DEV_ORIGINS). Nenhum dos dois vai para o git.
 
@@ -54,8 +54,11 @@ Env: `apps/api/.env` (DATABASE_URL, JWT_SECRET, IGDB opcional) e `apps/web/.env.
 - Home: boas-vindas, **"Seu save"** (carrossel jogando + quero jogar, com progresso por horas), **Top 10 em alta** (números gigantes vazados estilo Netflix), novidades dos amigos, reviews e listas.
 - Página do jogo com banner, painel de ações (status, estrelas, like, Top 4, diário, listas), histograma, estante da comunidade. No celular (≤760px) o painel vira a barra "Você zerou este jogo ⋯" + folha de ações (`ActionSheet`), também aberta pelo ⋯ sobre o banner (`GameTopBar`).
 - Compartilhar: prévia de link (`/games/:slug/og`, `/u/:u/reviews/:id/og`) usa o banner recortado em JPEG 1200×630 via `sharp` (cartão gerado se não houver banner); Stories em `/games/:slug/story` e `/u/:u/reviews/:id/story`.
+- **Listas estilo "coleção"** (`lib/og-list.tsx`): grade de capas com nome e etiqueta no canto (**#posição** se ranqueada, **ano** se livre); última vaga vira "+N jogos" quando passa do limite. Três formatos em JPEG, `private, no-store`: prévia do link (`opengraph-image.tsx`, 1200×630), horizontal `/lists/:id/image` (1920×1080) e Stories `/lists/:id/story` (1080×1920). O botão Compartilhar da lista abre menu com link + as duas imagens (`ShareButton` com `images[]`).
+- Imagens de lista usam as fontes do site (Bricolage Grotesque, Big Shoulders — OFL, em `apps/web/assets/fonts`, incluídas na função via `outputFileTracingIncludes`). Cuidado no gerador (Satori): fragmento `<>` como filho pode sumir com o 2º elemento — usar `<div>`.
+- Steam: quem não conectou vê o logo da Steam ao lado do "+" no cabeçalho (`SteamHeaderLink`, dica só no hover); o antigo cartão grande da home foi removido.
 - Perfil com HUD de contadores, Top 4, carrosséis, diário por mês, abas.
-- Componentes-chave: `Slider` (carrossel com scroll-snap, tamanhos `md`/`lg`/`rank`), `QueueCarousel`, `TopRanking`, `UserMenu` (fecha ao clicar fora/Esc/navegar), `Avatar` (silhueta, sem iniciais).
+- Componentes-chave: `Slider` (carrossel com scroll-snap, tamanhos `md`/`lg`/`rank`), `QueueCarousel`, `TopRanking`, `UserMenu` (fecha ao clicar fora/Esc/navegar), `ShareButton` (link, imagem de Stories ou várias imagens), `Avatar` (silhueta, sem iniciais).
 - Responsivo verificado em 360/390px (sem overflow horizontal) e desktop.
 
 ## Convenções e decisões a manter
