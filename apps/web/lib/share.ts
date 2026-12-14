@@ -21,16 +21,17 @@ export async function shareLink(path: string): Promise<'shared' | 'copied' | 'er
   }
 }
 
-/** Baixa uma imagem gerada pelo site (ex.: /games/x/story) como arquivo PNG. */
+/** Baixa uma imagem gerada pelo site (ex.: /games/x/story) como arquivo (PNG ou JPEG). */
 export async function fetchImageFile(path: string, fileName: string): Promise<File> {
   const res = await fetch(path, { cache: 'no-store' });
   if (!res.ok) throw new Error(String(res.status));
-  return new File([await res.blob()], fileName, { type: 'image/png' });
+  const blob = await res.blob();
+  return new File([blob], fileName, { type: blob.type || 'image/png' });
 }
 
 /**
  * Compartilha uma imagem: no celular abre o menu nativo já com o arquivo (Instagram, WhatsApp…);
- * onde o navegador não compartilha arquivos, baixa o PNG.
+ * onde o navegador não compartilha arquivos, baixa o arquivo.
  */
 export async function shareImageFile(file: File): Promise<'shared' | 'downloaded'> {
   const touch = window.matchMedia('(hover: none)').matches;

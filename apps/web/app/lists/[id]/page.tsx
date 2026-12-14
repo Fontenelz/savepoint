@@ -45,7 +45,13 @@ export default async function ListPage({ params }: Props) {
           <span className="muted">
             {list.itemCount} {list.itemCount === 1 ? 'jogo' : 'jogos'}
           </span>
-          <ShareButton path={`/lists/${list.id}`} />
+          <ShareButton
+            path={`/lists/${list.id}`}
+            images={[
+              { label: 'Imagem horizontal', path: `/lists/${list.id}/image`, fileName: `savepoint-lista-${list.id}.jpg` },
+              { label: 'Imagem para Stories', path: `/lists/${list.id}/story`, fileName: `savepoint-lista-${list.id}-stories.jpg` },
+            ]}
+          />
           {list.isOwner && (
             <Link href={`/lists/${list.id}/edit`} className="btn btn-sm">
               <Icon name="edit" size={13} /> Editar

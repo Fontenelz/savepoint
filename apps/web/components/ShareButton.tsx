@@ -5,13 +5,26 @@ import { fetchImageFile, shareImageFile, shareLink } from '@/lib/share';
 import { Icon } from './Icon';
 
 type Story = { path: string; fileName: string };
+/** Imagem gerada pelo site que o menu oferece para compartilhar/baixar. */
+export type ShareImage = Story & { label: string };
 
 /**
  * Botão "Compartilhar" (review, lista): menu nativo no celular, cópia do link no desktop.
  * `compact`: só o ícone, no rodapé do card de review (mesmo estilo da curtida).
  * `story`: o ícone abre um menu com "Compartilhar link" e "Imagem para Stories".
+ * `images`: o mesmo menu com várias imagens (ex.: lista na horizontal e para os Stories).
  */
-export function ShareButton({ path, compact = false, story }: { path: string; compact?: boolean; story?: Story }) {
+export function ShareButton({
+  path,
+  compact = false,
+  story,
+  images,
+}: {
+  path: string;
+  compact?: boolean;
+  story?: Story;
+  images?: ShareImage[];
+}) {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
@@ -26,7 +39,8 @@ export function ShareButton({ path, compact = false, story }: { path: string; co
     else if (res === 'error') setFeedback('Não foi possível copiar');
   }
 
-  if (story) return <ShareMenu path={path} story={story} />;
+  if (images?.length) return <ShareMenu path={path} images={images} compact={compact} />;
+  if (story) return <ShareMenu path={path} images={[{ ...story, label: 'Imagem para Stories' }]} compact />;
 
   if (compact) {
     return (
@@ -50,14 +64,14 @@ export function ShareButton({ path, compact = false, story }: { path: string; co
   );
 }
 
-/** Ícone de compartilhar que abre um menu: link ou imagem para os Stories. */
-function ShareMenu({ path, story }: { path: string; story: Story }) {
+/** Compartilhar que abre um menu: o link ou uma das imagens geradas. */
+function ShareMenu({ path, images, compact }: { path: string; images: ShareImage[]; compact: boolean }) {
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const file = useRef<Promise<File> | null>(null);
+  const files = useRef(new Map<string, Promise<File>>());
   const panelId = useId();
 
   useEffect(() => {
@@ -70,11 +84,12 @@ function ShareMenu({ path, story }: { path: string; story: Story }) {
     if (!open) return;
     // A imagem já começa a ser gerada ao abrir o menu: o menu de compartilhar do celular só abre
     // logo depois do toque, e gerar a imagem na hora pode passar desse prazo.
-    if (!file.current) {
-      const p = fetchImageFile(story.path, story.fileName);
-      file.current = p;
+    for (const img of images) {
+      if (files.current.has(img.path)) continue;
+      const p = fetchImageFile(img.path, img.fileName);
+      files.current.set(img.path, p);
       p.catch(() => {
-        if (file.current === p) file.current = null;
+        if (files.current.get(img.path) === p) files.current.delete(img.path);
       });
     }
     const onPointer = (e: PointerEvent) => {
@@ -92,7 +107,7 @@ function ShareMenu({ path, story }: { path: string; story: Story }) {
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open, story.path, story.fileName]);
+  }, [open, images]);
 
   async function onLink() {
     setOpen(false);
@@ -101,44 +116,61 @@ function ShareMenu({ path, story }: { path: string; story: Story }) {
     else if (res === 'error') setFeedback('Não foi possível copiar');
   }
 
-  async function onStory() {
-    setBusy(true);
+  async function onImage(img: ShareImage) {
+    setBusy(img.path);
     try {
-      const p = file.current ?? fetchImageFile(story.path, story.fileName);
-      file.current = p;
+      const p = files.current.get(img.path) ?? fetchImageFile(img.path, img.fileName);
+      files.current.set(img.path, p);
       if ((await shareImageFile(await p)) === 'downloaded') setFeedback('Imagem baixada ✓');
     } catch {
-      file.current = null;
+      files.current.delete(img.path);
       setFeedback('Não foi possível gerar a imagem');
     } finally {
-      setBusy(false);
+      setBusy(null);
       setOpen(false);
     }
   }
 
   return (
     <div className={`menu share-menu ${open ? 'open' : ''}`} ref={root}>
-      <button
-        ref={trigger}
-        type="button"
-        className="like-btn share-compact"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
-        title={feedback ?? 'Compartilhar'}
-        aria-label={feedback ?? 'Compartilhar'}
-      >
-        <Icon name={feedback?.endsWith('✓') ? 'check' : 'share'} size={13} />
-      </button>
+      {compact ? (
+        <button
+          ref={trigger}
+          type="button"
+          className="like-btn share-compact"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((v) => !v)}
+          title={feedback ?? 'Compartilhar'}
+          aria-label={feedback ?? 'Compartilhar'}
+        >
+          <Icon name={feedback?.endsWith('✓') ? 'check' : 'share'} size={13} />
+        </button>
+      ) : (
+        <button
+          ref={trigger}
+          type="button"
+          className="btn btn-sm"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((v) => !v)}
+          aria-live="polite"
+        >
+          <Icon name="share" size={13} /> {feedback ?? 'Compartilhar'}
+        </button>
+      )}
       {open && (
         <div className="menu-panel share-menu-panel" id={panelId} role="menu">
           <button type="button" role="menuitem" onClick={onLink}>
             <Icon name="share" size={14} /> Compartilhar link
           </button>
-          <button type="button" role="menuitem" onClick={onStory} disabled={busy}>
-            <Icon name="download" size={14} /> {busy ? 'Gerando imagem…' : 'Imagem para Stories'}
-          </button>
+          {images.map((img) => (
+            <button key={img.path} type="button" role="menuitem" onClick={() => onImage(img)} disabled={busy !== null}>
+              <Icon name="download" size={14} /> {busy === img.path ? 'Gerando imagem…' : img.label}
+            </button>
+          ))}
         </div>
       )}
     </div>

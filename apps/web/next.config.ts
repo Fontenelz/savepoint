@@ -8,6 +8,8 @@ const config: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Fontes das imagens de lista (lib/og-list.tsx), lidas do disco: precisam ir junto na função.
+  outputFileTracingIncludes: { '/lists/**': ['./assets/fonts/**'] },
   // Acesso ao servidor de dev por outros aparelhos da rede (ex.: celular): DEV_ORIGINS=10.10.40.5
   allowedDevOrigins: process.env.DEV_ORIGINS?.split(',').map((o) => o.trim()).filter(Boolean) ?? [],
   // Imagens baixadas pela API: o navegador pede /media/... ao próprio site.
