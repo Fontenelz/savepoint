@@ -1143,56 +1143,6 @@ a.chip:hover {
   font-weight: 700;
 }
 
-/* Convite para conectar a Steam (home, só para quem ainda não conectou) */
-.steam-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 20px;
-  padding: 16px 18px;
-  border: 1px solid color-mix(in srgb, var(--info) 30%, var(--line));
-  border-radius: var(--radius-lg);
-  background: linear-gradient(100deg, color-mix(in srgb, var(--info) 12%, var(--surface)), var(--surface) 70%);
-}
-
-.steam-card > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.steam-card strong {
-  font-family: var(--font-display);
-  font-size: 17px;
-}
-
-.steam-card p {
-  margin-top: 2px;
-  color: var(--text-2);
-  font-size: 14px;
-}
-
-.steam-card-icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--info) 18%, transparent);
-  color: var(--info);
-}
-
-@media (max-width: 560px) {
-  .steam-card {
-    flex-wrap: wrap;
-  }
-
-  .steam-card .btn {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
 @media (max-width: 760px) {
   .welcome {
     padding-top: 24px;
@@ -2694,19 +2644,6 @@ a.chip:hover {
 }
 
 .auth-form .alt a {
-  color: var(--accent);
-}
-
-.demo-box {
-  padding: 12px;
-  border-radius: var(--radius);
-  background: var(--accent-soft);
-  color: var(--text-2);
-  font-size: 13px;
-}
-
-.demo-box code {
-  font-family: var(--font-mono);
   color: var(--accent);
 }
 
@@ -4372,6 +4309,31 @@ a.chip:hover {
    ========================================================================== */
 .quick-log-btn {
   gap: 6px;
+}
+
+/* Atalho "Conectar Steam" ao lado do "+" (só para quem não conectou). Dica só com mouse. */
+.steam-header-link {
+  position: relative;
+  padding-inline: 8px;
+}
+
+@media (hover: hover) {
+  .steam-header-link:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    white-space: nowrap;
+    padding: 6px 9px;
+    border-radius: var(--radius);
+    background: #000;
+    border: 1px solid var(--line-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    z-index: 30;
+    pointer-events: none;
+  }
 }
 
 .quick-log-results button {

@@ -61,9 +61,6 @@ export function LoginForm({ next, error }: { next?: string; error?: string | nul
   return (
     <form action={action}>
       <h1>Continue de onde parou.</h1>
-      <div className="demo-box">
-        Só quer explorar? Entre com <code>demo</code> / <code>savepoint123</code>
-      </div>
       {(state.error ?? error) && <div className="form-error">{state.error ?? error}</div>}
       <GoogleButton next={next} steam />
       <input type="hidden" name="next" value={next ?? ''} />
