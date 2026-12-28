@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { toggleCheckpointLikeAction, toggleReviewLikeAction } from '@/app/actions';
 import { Icon } from './Icon';
+import { useHeartPop } from './useHeartPop';
 
 export function LikeButton({
   logId,
@@ -20,6 +21,7 @@ export function LikeButton({
 }) {
   const [state, setState] = useState({ liked: initialLiked, count: initialCount });
   const [pending, start] = useTransition();
+  const pop = useHeartPop();
 
   const label = `${state.count} ${state.count === 1 ? 'curtida' : 'curtidas'}`;
   const count = <span className="like-count">{state.count}</span>;
@@ -39,8 +41,10 @@ export function LikeButton({
       aria-pressed={state.liked}
       aria-label={`${state.liked ? 'Descurtir' : 'Curtir'} ${target} (${label})`}
       title={label}
+      onAnimationEnd={pop.onAnimationEnd}
       onClick={() => {
         const prev = state;
+        pop.trigger(prev.liked);
         // Atualização otimista: a UI responde na hora, o servidor confirma depois.
         setState({ liked: !prev.liked, count: prev.count + (prev.liked ? -1 : 1) });
         start(async () => {
@@ -50,7 +54,7 @@ export function LikeButton({
         });
       }}
     >
-      <Icon name="heart" size={17} fill={state.liked} /> {count}
+      <Icon name="heart" size={17} fill={state.liked} className={pop.className} /> {count}
     </button>
   );
 }

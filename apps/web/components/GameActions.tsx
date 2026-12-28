@@ -18,6 +18,7 @@ import { useEffect, useRef, useState, useTransition, type CSSProperties, type Re
 import { addToListAction, removeFromLibraryAction, replayAction, saveLibraryAction, toggleFavoriteAction } from '@/app/actions';
 import { fetchImageFile, shareImageFile, shareLink } from '@/lib/share';
 import { ActionSheet } from './ActionSheet';
+import { useHeartPop } from './useHeartPop';
 import { Avatar } from './bits';
 import { Icon, STATUS_COLOR, STATUS_ICON } from './Icon';
 import { LogDialog } from './LogDialog';
@@ -90,6 +91,7 @@ export function GameActions({
   endlessHint?: boolean;
 }) {
   const [state, setState] = useState<UserGameState>(initial ?? EMPTY);
+  const heartPop = useHeartPop();
   const [current, setCurrent] = useState<ViewerSave | null>(initialSave);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -388,9 +390,13 @@ export function GameActions({
                 type="button"
                 className={`icon-toggle like ${state.liked ? 'on' : ''}`}
                 aria-pressed={state.liked}
-                onClick={() => save({ liked: !state.liked })}
+                onAnimationEnd={heartPop.onAnimationEnd}
+                onClick={() => {
+                  heartPop.trigger(state.liked);
+                  save({ liked: !state.liked });
+                }}
               >
-                <Icon name="heart" size={24} fill={state.liked} />
+                <Icon name="heart" size={24} fill={state.liked} className={heartPop.className} />
                 Curtir
               </button>
               <button
@@ -473,9 +479,13 @@ export function GameActions({
             type="button"
             className={`sheet-icon like ${state.liked ? 'on' : ''}`}
             aria-pressed={state.liked}
-            onClick={() => save({ liked: !state.liked })}
+            onAnimationEnd={heartPop.onAnimationEnd}
+            onClick={() => {
+              heartPop.trigger(state.liked);
+              save({ liked: !state.liked });
+            }}
           >
-            <Icon name="heart" size={34} fill={state.liked} />
+            <Icon name="heart" size={34} fill={state.liked} className={heartPop.className} />
             {state.liked ? 'Curtido' : 'Curtir'}
           </button>
           <button

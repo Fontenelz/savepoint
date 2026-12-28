@@ -1,6 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+
+/** Duração total do "acender em sequência" (5 estrelas × atraso + pulso), em ms. */
+const BURST_MS = 5 * 55 + 380;
 
 /**
  * Avaliação de 0,5 a 5 estrelas. Cada estrela tem duas áreas de clique (metade esquerda/direita).
@@ -22,10 +25,22 @@ export function StarInput({
   const [hover, setHover] = useState<number | null>(null);
   const shown = hover ?? value ?? suggested ?? 0;
   const isSuggested = !value && !hover && Boolean(suggested);
+  // Ao dar nota, as estrelas acendem uma a uma. Alterna entre duas classes para reiniciar a
+  // animação em cliques seguidos; some no fim, para o hover não disparar de novo.
+  const [burst, setBurst] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const rate = (v: number | null) => {
+    onChange(v);
+    if (v === null) return;
+    setBurst((b) => b + 1);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setBurst(0), BURST_MS);
+  };
 
   return (
     <div
-      className={`star-input ${hover ? 'preview' : ''} ${isSuggested ? 'is-suggested' : ''}`}
+      className={`star-input ${hover ? 'preview' : ''} ${isSuggested ? 'is-suggested' : ''} ${burst ? (burst % 2 ? 'burst-a' : 'burst-b') : ''}`}
       style={{ fontSize: size }}
       onMouseLeave={() => setHover(null)}
       role="radiogroup"
@@ -40,7 +55,7 @@ export function StarInput({
         const full = shown >= i * 2;
         const half = !full && shown === i * 2 - 1;
         return (
-          <span key={i} className={`glyph ${full ? 'full' : half ? 'half' : ''}`}>
+          <span key={i} className={`glyph ${full ? 'full' : half ? 'half' : ''}`} style={{ '--i': i - 1 } as CSSProperties}>
             ★
             {[i * 2 - 1, i * 2].map((v, k) => (
               <button
@@ -55,7 +70,7 @@ export function StarInput({
                 onMouseEnter={() => setHover(v)}
                 onFocus={() => setHover(v)}
                 onBlur={() => setHover(null)}
-                onClick={() => onChange(value === v ? null : v)}
+                onClick={() => rate(value === v ? null : v)}
               />
             ))}
           </span>
