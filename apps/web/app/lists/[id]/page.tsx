@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { ListDetail } from '@savepoint/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -64,9 +65,9 @@ export default async function ListPage({ params }: Props) {
         {list.items.length === 0 ? (
           <Empty title="Lista vazia" />
         ) : (
-          <div className={`grid-posters lg ${list.ranked ? 'ranked' : ''}`}>
-            {list.items.map((item) => (
-              <div key={item.game.id}>
+          <div className={`grid-posters lg stagger ${list.ranked ? 'ranked' : ''}`}>
+            {list.items.map((item, i) => (
+              <div key={item.game.id} style={{ '--i': i } as CSSProperties}>
                 <Poster game={item.game} />
                 {list.ranked && <span className="poster-rank">{item.position}</span>}
               </div>
