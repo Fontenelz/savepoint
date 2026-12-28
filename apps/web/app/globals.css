@@ -4793,6 +4793,12 @@ html:has(.sheet[open]) {
   animation: sheet-fade 0.25s ease-out;
 }
 
+/* Fechando (ActionSheet anima a folha com Motion): o fundo some junto. */
+.sheet.closing::backdrop {
+  opacity: 0;
+  transition: opacity 0.3s ease-in;
+}
+
 .sheet::backdrop {
   background: rgb(5 6 8 / 0.6);
   backdrop-filter: blur(14px);
