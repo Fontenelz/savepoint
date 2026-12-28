@@ -4783,6 +4783,10 @@ html:has(.sheet[open]) {
   animation: sheet-up 0.22s ease-out;
 }
 
+.sheet[open]::backdrop {
+  animation: sheet-fade 0.25s ease-out;
+}
+
 .sheet::backdrop {
   background: rgb(5 6 8 / 0.6);
   backdrop-filter: blur(14px);
@@ -4791,6 +4795,12 @@ html:has(.sheet[open]) {
 @keyframes sheet-up {
   from {
     transform: translateY(32px);
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-fade {
+  from {
     opacity: 0;
   }
 }
@@ -5343,4 +5353,99 @@ html:has(.sheet[open]) {
 .share-menu-panel button:disabled {
   cursor: wait;
   opacity: 0.7;
+}
+
+/* ==========================================================================
+   Animações (só para quem não pediu menos movimento no sistema)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* Folha de ações: sobe de baixo com efeito de mola (passa um pouco e volta). */
+  .sheet[open] {
+    animation: sheet-spring 0.5s
+      linear(0, 0.22 6%, 0.6 15%, 0.9 25%, 1.02 35%, 1.03 43%, 1.015 55%, 1 70%, 0.998 85%, 1);
+  }
+
+  /* Coração: pulso + anel ao curtir (classe .heart-pop vem de useHeartPop). */
+  .heart-pop {
+    animation: heart-pop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+    overflow: visible;
+  }
+
+  /* Estrelas: ao dar nota, acendem uma a uma (--i = posição da estrela). */
+  .star-input.burst-a .glyph:is(.full, .half) {
+    animation: star-pop-a 0.38s calc(var(--i) * 55ms) ease-out backwards;
+  }
+
+  .star-input.burst-b .glyph:is(.full, .half) {
+    animation: star-pop-b 0.38s calc(var(--i) * 55ms) ease-out backwards;
+  }
+
+  /* Top 10: os números entram deslizando, um depois do outro, quando o carrossel aparece. */
+  .rank-num {
+    transition:
+      opacity 0.5s ease-out,
+      translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 70ms + 0.1s);
+  }
+
+  @starting-style {
+    .rank-num {
+      opacity: 0;
+      translate: -18% -50%;
+    }
+  }
+}
+
+@keyframes sheet-spring {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.35);
+    filter: drop-shadow(0 0 6px var(--heart));
+  }
+  55% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes star-pop-a {
+  from {
+    transform: scale(0.6);
+    filter: grayscale(1) brightness(0.45);
+  }
+  55% {
+    transform: scale(1.25);
+    filter: none;
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Igual à de cima: o nome diferente reinicia a animação em cliques seguidos. */
+@keyframes star-pop-b {
+  from {
+    transform: scale(0.6);
+    filter: grayscale(1) brightness(0.45);
+  }
+  55% {
+    transform: scale(1.25);
+    filter: none;
+  }
+  to {
+    transform: none;
+  }
 }
