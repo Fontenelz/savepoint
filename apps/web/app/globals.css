@@ -2743,6 +2743,7 @@ a.chip:hover {
 }
 
 .builder-list {
+  position: relative; /* o item que sai fica absoluto aqui dentro (popLayout) */
   display: grid;
   gap: 6px;
   counter-reset: rank;
@@ -2750,8 +2751,8 @@ a.chip:hover {
 
 .builder-item {
   display: grid;
-  grid-template-columns: 26px 36px minmax(0, 1fr) auto;
-  gap: 12px;
+  grid-template-columns: 22px 26px 36px minmax(0, 1fr) auto;
+  gap: 10px;
   align-items: center;
   padding: 8px 10px;
   border-radius: var(--radius);
@@ -2778,6 +2779,33 @@ a.chip:hover {
 .builder-item .ctrl {
   display: flex;
   gap: 2px;
+}
+
+.builder-list:empty {
+  display: none;
+}
+
+/* Alça de arrastar (Reorder do Motion). touch-action: none só aqui: no resto do item a página rola. */
+.builder-item .grip {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.builder-item .grip:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.builder-item .grip:active {
+  cursor: grabbing;
 }
 
 .search-pop {
@@ -5405,6 +5433,54 @@ html:has(.sheet[open]) {
       opacity: 0;
       translate: -18% -50%;
     }
+  }
+
+  /* Página da lista: as capas entram em sequência (--i = posição, limitado para listas longas). */
+  .grid-posters.stagger > * {
+    transition:
+      opacity 0.45s ease-out,
+      translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(min(var(--i, 0), 12) * 45ms);
+  }
+
+  @starting-style {
+    .grid-posters.stagger > * {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+}
+
+/* Cartão de lista: a capa sob o mouse sobe e vem para a frente; as vizinhas se afastam e escurecem. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .list-stack > .cover {
+    transition:
+      translate 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.25),
+      scale 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.25),
+      filter 0.2s ease-out;
+  }
+
+  .list-stack > .cover:not(.cover-placeholder):hover {
+    z-index: 6;
+    translate: 0 -10px;
+    scale: 1.08;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.08),
+      0 0 0 1px var(--accent),
+      0 14px 28px rgb(0 0 0 / 0.6);
+  }
+
+  .list-stack:has(> .cover:not(.cover-placeholder):hover) > .cover:not(:hover) {
+    filter: brightness(0.6) saturate(0.8);
+  }
+
+  /* Abre espaço: as de trás do hover vão para a direita, as da frente para a esquerda. */
+  .list-stack > .cover:not(.cover-placeholder):hover ~ .cover {
+    translate: 10% 0;
+  }
+
+  .list-stack > .cover:has(~ .cover:not(.cover-placeholder):hover) {
+    translate: -10% 0;
   }
 }
 

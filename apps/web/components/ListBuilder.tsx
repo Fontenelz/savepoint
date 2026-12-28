@@ -1,7 +1,8 @@
 'use client';
 
 import type { GameSummary } from '@savepoint/shared';
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { AnimatePresence, MotionConfig, Reorder, useDragControls } from 'motion/react';
+import { useEffect, useRef, useState, useTransition, type Ref } from 'react';
 import { deleteListAction, saveListAction, searchGamesAction } from '@/app/actions';
 import { GameCover } from './GameCover';
 import { Icon } from './Icon';
@@ -96,29 +97,22 @@ export function ListBuilder({
         )}
       </div>
 
-      <div className="builder-list full">
-        {games.length === 0 && <div className="empty">Nenhum jogo ainda. Busque acima para adicionar.</div>}
-        {games.map((g, i) => (
-          <div key={g.id} className="builder-item">
-            <span className="rank">{ranked ? i + 1 : '•'}</span>
-            <GameCover game={g} />
-            <div>
-              <strong>{g.title}</strong> <span className="muted">{g.releaseYear}</span>
-            </div>
-            <div className="ctrl">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, -1)} aria-label="Subir">
-                <Icon name="up" size={14} />
-              </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, 1)} aria-label="Descer">
-                <Icon name="down" size={14} />
-              </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setGames(games.filter((x) => x.id !== g.id))} aria-label="Remover">
-                <Icon name="x" size={14} />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
+      {games.length === 0 && <div className="empty full">Nenhum jogo ainda. Busque acima para adicionar.</div>}
+      <MotionConfig reducedMotion="user">
+        <Reorder.Group as="div" axis="y" values={games} onReorder={setGames} className="builder-list full">
+          <AnimatePresence initial={false} mode="popLayout">
+            {games.map((g, i) => (
+              <BuilderItem
+                key={g.id}
+                game={g}
+                rank={ranked ? i + 1 : null}
+                onMove={(d) => move(i, d)}
+                onRemove={() => setGames((prev) => prev.filter((x) => x.id !== g.id))}
+              />
+            ))}
+          </AnimatePresence>
+        </Reorder.Group>
+      </MotionConfig>
 
       <div className="full" style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
         <button className="btn btn-primary btn-lg" disabled={saving}>
@@ -142,5 +136,68 @@ export function ListBuilder({
         )}
       </div>
     </form>
+  );
+}
+
+/**
+ * Um jogo no editor. Arrasta pela alça (no celular a rolagem continua livre no resto do item);
+ * subir/descer/remover continuam nos botões. Trocar de lugar, entrar e sair são animados (Motion).
+ */
+function BuilderItem({
+  ref,
+  game,
+  rank,
+  onMove,
+  onRemove,
+}: {
+  ref?: Ref<HTMLDivElement>;
+  game: GameSummary;
+  rank: number | null;
+  onMove: (d: -1 | 1) => void;
+  onRemove: () => void;
+}) {
+  const drag = useDragControls();
+  return (
+    <Reorder.Item
+      ref={ref}
+      as="div"
+      value={game}
+      dragListener={false}
+      dragControls={drag}
+      className="builder-item"
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.18 } }}
+      whileDrag={{ scale: 1.02, boxShadow: '0 12px 30px rgb(0 0 0 / 0.45)', zIndex: 2 }}
+      transition={{ type: 'spring', visualDuration: 0.3, bounce: 0.2 }}
+    >
+      <button
+        type="button"
+        className="grip"
+        aria-label={`Arrastar ${game.title}`}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          drag.start(e);
+        }}
+      >
+        <Icon name="grip" size={16} />
+      </button>
+      <span className="rank">{rank ?? '•'}</span>
+      <GameCover game={game} />
+      <div>
+        <strong>{game.title}</strong> <span className="muted">{game.releaseYear}</span>
+      </div>
+      <div className="ctrl">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onMove(-1)} aria-label="Subir">
+          <Icon name="up" size={14} />
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onMove(1)} aria-label="Descer">
+          <Icon name="down" size={14} />
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onRemove} aria-label="Remover">
+          <Icon name="x" size={14} />
+        </button>
+      </div>
+    </Reorder.Item>
   );
 }
