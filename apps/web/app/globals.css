@@ -3847,6 +3847,12 @@ a.chip:hover {
   background: var(--surface);
 }
 
+/* Curtido: vermelho também no rodapé da review (a regra de cima deixava cinza). */
+.review-foot .like-btn.on,
+.review-foot .like-btn:hover {
+  color: var(--heart);
+}
+
 .reply-btn:hover,
 .reply-btn.on {
   color: var(--info);
