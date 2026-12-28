@@ -57,7 +57,7 @@ export default async function HomePage() {
                 Explorar catálogo
               </Link>
             </div>
-            <p className="hero-note">Projeto de portfólio · entre com demo / savepoint123</p>
+            <p className="hero-note">Projeto de portfólio</p>
             <div className="totals">
               <div className="total">
                 <b>{home.totals.games}</b>
