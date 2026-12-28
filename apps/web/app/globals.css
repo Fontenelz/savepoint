@@ -2975,7 +2975,7 @@ a.chip:hover {
     position: relative;
   }
 
-  .site-header .logo {
+  .site-header .shell > .logo {
     position: absolute;
     left: 50%;
     translate: -50% 0;
