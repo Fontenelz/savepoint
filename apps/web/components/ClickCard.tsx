@@ -18,7 +18,7 @@ export function ClickCard({ href, children }: { href: string; children: ReactNod
 
   function open(e: MouseEvent) {
     const target = e.target as HTMLElement;
-    if (target.closest('a, button, textarea, input, summary, details, form, [role="menu"]')) return;
+    if (target.closest('a, button, textarea, input, summary, details, form, .menu-panel')) return;
     // Texto selecionado: a pessoa estava copiando, não clicando.
     if (window.getSelection()?.toString()) return;
     if (e.metaKey || e.ctrlKey) window.open(href, '_blank');

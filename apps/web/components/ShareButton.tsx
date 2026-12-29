@@ -138,9 +138,8 @@ function ShareMenu({ path, images, compact }: { path: string; images: ShareImage
           ref={trigger}
           type="button"
           className="like-btn share-compact"
-          aria-haspopup="menu"
           aria-expanded={open}
-          aria-controls={panelId}
+          aria-controls={open ? panelId : undefined}
           onClick={() => setOpen((v) => !v)}
           title={feedback ?? 'Compartilhar'}
           aria-label={feedback ?? 'Compartilhar'}
@@ -152,9 +151,8 @@ function ShareMenu({ path, images, compact }: { path: string; images: ShareImage
           ref={trigger}
           type="button"
           className="btn btn-sm"
-          aria-haspopup="menu"
           aria-expanded={open}
-          aria-controls={panelId}
+          aria-controls={open ? panelId : undefined}
           onClick={() => setOpen((v) => !v)}
           aria-live="polite"
         >
@@ -162,12 +160,12 @@ function ShareMenu({ path, images, compact }: { path: string; images: ShareImage
         </button>
       )}
       {open && (
-        <div className="menu-panel share-menu-panel" id={panelId} role="menu">
-          <button type="button" role="menuitem" onClick={onLink}>
+        <div className="menu-panel share-menu-panel" id={panelId}>
+          <button type="button" onClick={onLink}>
             <Icon name="share" size={14} /> Compartilhar link
           </button>
           {images.map((img) => (
-            <button key={img.path} type="button" role="menuitem" onClick={() => onImage(img)} disabled={busy !== null}>
+            <button key={img.path} type="button" onClick={() => onImage(img)} disabled={busy !== null}>
               <Icon name="download" size={14} /> {busy === img.path ? 'Gerando imagem…' : img.label}
             </button>
           ))}

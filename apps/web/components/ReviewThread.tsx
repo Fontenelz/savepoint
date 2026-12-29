@@ -254,7 +254,7 @@ function ReplyBox({
       <div className="reply-box-main">
         {expanded && replyTo && (
           <p className="reply-box-to muted">
-            Respondendo a <Link href={`/u/${replyTo}`}>@{replyTo}</Link>
+            Respondendo a <Link href={`/u/${replyTo}`} className="text-link">@{replyTo}</Link>
           </p>
         )}
         <textarea

@@ -39,16 +39,30 @@ export function MobileDrawer({ viewer }: { viewer: Omit<Viewer, 'email'> | null 
   const [dragX, setDragX] = useState(0);
   const drag = useRef<{ x: number; y: number; active: boolean } | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
   useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
     if (!open) return;
+    const opener = trigger.current;
+    const box = panel.current;
+    box?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
+      // Aberta, a gaveta é um modal: o Tab dá a volta nela em vez de ir para a página de trás.
+      if (e.key === 'Tab' && box) {
+        const items = box.querySelectorAll<HTMLElement>('a[href], button, input');
+        const first = items[0];
+        const last = items[items.length - 1];
+        const current = document.activeElement;
+        if (e.shiftKey ? current === first || current === box : current === last) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      }
       if (e.key === 'Escape') {
         setOpen(false);
-        trigger.current?.focus();
       }
     };
     document.addEventListener('keydown', onKey);
@@ -59,6 +73,8 @@ export function MobileDrawer({ viewer }: { viewer: Omit<Viewer, 'email'> | null 
     return () => {
       document.removeEventListener('keydown', onKey);
       html.style.overflow = prev;
+      // Fechou (Esc, toque fora, arrasto ou navegação): o foco volta para quem abriu.
+      opener?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -123,6 +139,7 @@ export function MobileDrawer({ viewer }: { viewer: Omit<Viewer, 'email'> | null 
         type="button"
         className="drawer-trigger"
         aria-label="Abrir menu"
+        aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
@@ -131,9 +148,13 @@ export function MobileDrawer({ viewer }: { viewer: Omit<Viewer, 'email'> | null 
 
       <div className="drawer-backdrop" onClick={() => setOpen(false)} aria-hidden />
 
-      <aside
+      <div
+        ref={panel}
         className="drawer-panel"
+        role="dialog"
+        aria-modal="true"
         aria-label="Menu"
+        tabIndex={-1}
         inert={!open}
         style={dragX ? { transform: `translateX(${dragX}px)`, transition: 'none' } : undefined}
         onPointerDown={onPointerDown}
@@ -212,7 +233,7 @@ export function MobileDrawer({ viewer }: { viewer: Omit<Viewer, 'email'> | null 
             </button>
           </form>
         )}
-      </aside>
+      </div>
     </div>
   );
 }

@@ -183,9 +183,9 @@ function FavoritePicker({
           aria-label="Buscar jogo"
           autoFocus
         />
-        <div className="fav-results" role="listbox" aria-label="Resultados">
+        <div className="fav-results" role="group" aria-label="Resultados">
           {shown.map((g) => (
-            <button key={g.id} type="button" role="option" aria-selected={false} onClick={() => onPick(g)}>
+            <button key={g.id} type="button" onClick={() => onPick(g)}>
               <GameCover game={g} />
               <span>
                 <strong>{g.title}</strong> <span className="muted">{g.releaseYear}</span>

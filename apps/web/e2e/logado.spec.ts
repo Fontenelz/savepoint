@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('menu do usuário abre e leva ao perfil', async ({ page }) => {
   await page.goto('/');
   await page.locator('.menu-trigger').click();
-  await page.getByRole('menuitem', { name: 'Perfil', exact: true }).click();
+  await page.locator('.menu-panel').getByRole('link', { name: 'Perfil', exact: true }).click();
   await expect(page).toHaveURL('/u/demo');
   await expect(page.getByRole('main').getByText('@demo')).toBeVisible();
 });

@@ -113,13 +113,11 @@ export function QuickLog() {
             autoFocus
           />
           {error && <div className="form-error">{error}</div>}
-          <div className="fav-results quick-log-results" role="listbox" aria-label="Resultados">
+          <div className="fav-results quick-log-results" role="group" aria-label="Resultados">
             {results.map((g) => (
               <button
                 key={g.id}
                 type="button"
-                role="option"
-                aria-selected={false}
                 disabled={loadingId !== null}
                 onClick={() => pick(g)}
               >

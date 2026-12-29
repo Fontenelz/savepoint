@@ -329,6 +329,11 @@ p {
   transform: none;
 }
 
+/* Recebe o foco ao abrir, só para o leitor de tela anunciar o menu */
+.drawer-panel:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .drawer-panel,
   .drawer-backdrop {
@@ -5003,7 +5008,7 @@ html:has(.sheet[open]) {
 
 .sheet-row-faint {
   font-size: 14px;
-  color: var(--faint);
+  color: var(--muted); /* --faint não chega a 4,5:1 sobre --surface-2 */
 }
 
 .sheet-done {
@@ -5176,8 +5181,14 @@ html:has(.sheet[open]) {
 }
 
 @media (max-width: 760px) {
+  /* Some da tela, mas continua sendo o título da página para o leitor de tela */
   .feed-head {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .feed-tabs {
