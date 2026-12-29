@@ -1517,6 +1517,15 @@ a.chip:hover {
     0 20px 50px rgb(0 0 0 / 0.7);
 }
 
+/* Capa e ficha acompanham a rolagem; em janelas baixas não, para a ficha não ficar cortada */
+@media (min-width: 761px) and (min-height: 720px) {
+  .game-cover {
+    position: sticky;
+    top: 82px;
+    align-self: start;
+  }
+}
+
 .game-main {
   padding-top: 120px;
 }
@@ -3123,12 +3132,13 @@ a.chip:hover {
   z-index: -2;
   max-width: 1400px;
   margin: 0 auto;
+  /* Some nas laterais da própria imagem: em telas largas ela é mais estreita que o banner */
+  mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
 
 .backdrop.has-art::after {
   background:
-    linear-gradient(to bottom, rgb(13 14 18 / 0.15) 0%, rgb(13 14 18 / 0.35) 55%, var(--bg) 97%),
-    linear-gradient(to right, var(--bg) 0%, transparent 18%, transparent 82%, var(--bg) 100%);
+    linear-gradient(to bottom, rgb(13 14 18 / 0.15) 0%, rgb(13 14 18 / 0.35) 55%, var(--bg) 97%);
 }
 
 .backdrop.has-art .backdrop-pattern {
