@@ -14,6 +14,8 @@ const EXCERPT = 140;
 export const unreadWhere: Prisma.NotificationWhereInput = {
   readAt: null,
   OR: [{ saveId: null }, { save: { review: { not: null } } }],
+  // Checkpoint que virou privado: quem só participava da conversa não o vê mais.
+  NOT: { type: 'CHECKPOINT_REPLY', log: { isPublic: false } },
 };
 
 type Target = { saveId?: string; logId?: string; commentId?: string };
@@ -47,6 +49,33 @@ export class NotificationsService {
     ]);
   }
 
+  /**
+   * Resposta numa conversa: avisa quem já respondeu antes (uma vez por pessoa), menos quem respondeu
+   * agora e o dono (que recebe o aviso próprio). Apagar a resposta apaga estes avisos (mesmo commentId).
+   */
+  async notifyThread(
+    type: 'REVIEW_REPLY' | 'CHECKPOINT_REPLY',
+    actorId: string,
+    ownerId: string,
+    participantIds: string[],
+    target: Target & { commentId: string },
+    excerpt: string,
+  ) {
+    const to = [...new Set(participantIds)].filter((id) => id !== actorId && id !== ownerId);
+    if (!to.length) return;
+    await this.prisma.notification.createMany({
+      data: to.map((userId) => ({
+        type,
+        actorId,
+        userId,
+        saveId: target.saveId ?? null,
+        logId: target.logId ?? null,
+        commentId: target.commentId,
+        excerpt: clip(excerpt),
+      })),
+    });
+  }
+
   /** Desfaz o aviso de uma ação desfeita (descurtir, deixar de seguir). */
   async retract(type: DbType, actorId: string, userId: string, target: Target = {}) {
     await this.prisma.notification.deleteMany({ where: this.key(type, actorId, userId, target) });
@@ -72,7 +101,7 @@ export class NotificationsService {
         logId: true,
         actor: { select: userSummarySelect },
         save: { select: { review: true, user: { select: { username: true } }, game: { select: { slug: true, title: true } } } },
-        log: { select: { user: { select: { username: true } }, game: { select: { slug: true, title: true } } } },
+        log: { select: { isPublic: true, user: { select: { username: true } }, game: { select: { slug: true, title: true } } } },
       },
     });
 
@@ -80,6 +109,8 @@ export class NotificationsService {
     for (const r of rows) {
       // Review apagada (texto removido): a página dela não existe mais, então o aviso some da lista.
       if (r.save && !r.save.review) continue;
+      // Checkpoint que virou privado: só a dona o vê, e ela não recebe CHECKPOINT_REPLY.
+      if (r.type === 'CHECKPOINT_REPLY' && r.log && !r.log.isPublic) continue;
       const target: NotificationTarget | null = r.save
         ? { kind: 'review', saveId: r.saveId!, owner: r.save.user.username, game: r.save.game }
         : r.log
