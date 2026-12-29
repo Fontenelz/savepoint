@@ -13,5 +13,10 @@
     "outDir": "./dist",
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "prisma"]
+  "include": [
+    "src",
+    "prisma",
+    "test",
+    "vitest.config.ts"
+  ]
 }

@@ -45,3 +45,34 @@ jobs:
       - name: Auditoria de dependências (só high/critical)
         run: pnpm audit --prod --audit-level high
         continue-on-error: true
+
+  test:
+    name: Testes da API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: savepoint
+          POSTGRES_PASSWORD: savepoint
+          POSTGRES_DB: savepoint_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U savepoint"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://savepoint:savepoint@localhost:5432/savepoint_test
+      TURBO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Compila o pacote compartilhado (dependência) e roda o Vitest; as migrations são aplicadas no globalSetup.
+      - run: pnpm test
