@@ -4428,6 +4428,14 @@ main:has(.skel) ~ .site-footer {
   }
 }
 
+/* Celular estreito: com três botões à direita, o logo centralizado ficava por baixo deste.
+   O atalho continua no menu lateral ("Conectar Steam"). */
+@media (max-width: 430px) {
+  .header-user .steam-header-link {
+    display: none;
+  }
+}
+
 .quick-log-results button {
   grid-template-columns: 34px minmax(0, 1fr) auto;
 }
