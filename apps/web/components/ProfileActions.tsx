@@ -95,17 +95,16 @@ export function ProfileActions({
           type="button"
           className="btn btn-icon"
           aria-label={`Mais ações para @${username}`}
-          aria-haspopup="menu"
           aria-expanded={open}
-          aria-controls={panelId}
+          aria-controls={open ? panelId : undefined}
           onClick={() => setOpen((v) => !v)}
         >
           <Icon name="more" size={18} />
         </button>
         {open && (
-          <div ref={panel} className="menu-panel profile-menu" id={panelId} role="menu">
+          <div ref={panel} className="menu-panel profile-menu" id={panelId}>
             {blocked ? (
-              <button type="button" role="menuitem" disabled={pending} onClick={() => setBlock(false)}>
+              <button type="button" disabled={pending} onClick={() => setBlock(false)}>
                 Desbloquear @{username}
               </button>
             ) : confirming ? (
@@ -125,14 +124,13 @@ export function ProfileActions({
                 </div>
               </div>
             ) : (
-              <button type="button" role="menuitem" className="menu-danger" onClick={() => setConfirming(true)}>
+              <button type="button" className="menu-danger" onClick={() => setConfirming(true)}>
                 Bloquear @{username}
               </button>
             )}
             {!confirming && (
               <button
                 type="button"
-                role="menuitem"
                 onClick={() => {
                   setOpen(false);
                   setReporting(true);

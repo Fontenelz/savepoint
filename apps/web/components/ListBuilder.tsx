@@ -84,9 +84,9 @@ export function ListBuilder({
         <span>Adicionar jogos</span>
         <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar no catálogo…" aria-label="Buscar jogo para adicionar" />
         {results.length > 0 && (
-          <div className="search-results" role="listbox">
+          <div className="search-results" role="group" aria-label="Resultados">
             {results.map((g) => (
-              <button key={g.id} type="button" onClick={() => add(g)} role="option" aria-selected={false}>
+              <button key={g.id} type="button" onClick={() => add(g)}>
                 <GameCover game={g} />
                 <span>
                   <strong>{g.title}</strong> <span className="muted">{g.releaseYear}</span>

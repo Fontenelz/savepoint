@@ -51,29 +51,28 @@ export function UserMenu({ viewer }: { viewer: Omit<Viewer, 'email'> }) {
         type="button"
         className="menu-trigger"
         aria-label={`Menu de ${viewer.displayName}`}
-        aria-haspopup="menu"
         aria-expanded={open}
-        aria-controls={panelId}
+        aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((v) => !v)}
       >
         <Avatar user={viewer} size={30} />
       </button>
       {open && (
-        <div className="menu-panel" id={panelId} role="menu" onClick={(e) => (e.target as HTMLElement).closest('a') && setOpen(false)}>
-          <Link href={base} role="menuitem">Perfil</Link>
-          <Link href={`${base}/diary`} role="menuitem">Diário</Link>
-          <Link href={`${base}/games?filter=BACKLOG`} role="menuitem">Backlog</Link>
-          <Link href={`${base}/lists`} role="menuitem">Minhas listas</Link>
+        <div className="menu-panel" id={panelId} onClick={(e) => (e.target as HTMLElement).closest('a') && setOpen(false)}>
+          <Link href={base}>Perfil</Link>
+          <Link href={`${base}/diary`}>Diário</Link>
+          <Link href={`${base}/games?filter=BACKLOG`}>Backlog</Link>
+          <Link href={`${base}/lists`}>Minhas listas</Link>
           <hr />
-          <Link href="/lists/new" role="menuitem">Nova lista</Link>
-          <Link href="/games/new" role="menuitem">Cadastrar jogo</Link>
-          <Link href="/settings/steam" role="menuitem" className={viewer.steamLinked ? 'menu-icon' : 'menu-icon menu-steam'}>
+          <Link href="/lists/new">Nova lista</Link>
+          <Link href="/games/new">Cadastrar jogo</Link>
+          <Link href="/settings/steam" className={viewer.steamLinked ? 'menu-icon' : 'menu-icon menu-steam'}>
             <Icon name="gamepad" size={14} /> {viewer.steamLinked ? 'Steam' : 'Conectar Steam'}
           </Link>
-          <Link href="/settings" role="menuitem">Editar perfil</Link>
+          <Link href="/settings">Editar perfil</Link>
           <hr />
           <form action={logoutAction}>
-            <button type="submit" role="menuitem">
+            <button type="submit">
               Sair
             </button>
           </form>
