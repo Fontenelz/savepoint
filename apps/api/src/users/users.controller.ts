@@ -22,6 +22,12 @@ export class UsersController {
     return this.users.suggestions(user.id);
   }
 
+  @Get('me/blocks')
+  @Auth()
+  blocks(@CurrentUser() user: AuthUser) {
+    return this.users.blockedList(user.id);
+  }
+
   @Patch('me')
   @Auth()
   updateMe(@Body(new ZodPipe(updateProfileSchema)) body: UpdateProfileInput, @CurrentUser() user: AuthUser) {
@@ -71,6 +77,18 @@ export class UsersController {
   @OptionalAuth()
   following(@Param('username') username: string, @Query(pageQuery) query: { page: number }, @CurrentUser() user?: AuthUser) {
     return this.users.connections(username, 'following', query.page, user?.id);
+  }
+
+  @Post('users/:username/block')
+  @Auth()
+  block(@Param('username') username: string, @CurrentUser() user: AuthUser) {
+    return this.users.setBlock(user.id, username, true);
+  }
+
+  @Delete('users/:username/block')
+  @Auth()
+  unblock(@Param('username') username: string, @CurrentUser() user: AuthUser) {
+    return this.users.setBlock(user.id, username, false);
   }
 
   @Post('users/:username/follow')

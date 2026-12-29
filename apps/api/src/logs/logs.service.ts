@@ -6,6 +6,7 @@ import { checkpointSelect, fromDateString, toCheckpointView, userSummarySelect, 
 import { NotificationsService } from '../core/notifications.service';
 import { PrismaService } from '../core/prisma.service';
 import { RateLimitService } from '../core/rate-limit.service';
+import { BlocksService } from '../core/blocks.service';
 import { StatsService } from '../core/stats.service';
 
 type CheckpointInput = z.output<typeof checkpointSchema>;
@@ -19,6 +20,7 @@ export class LogsService {
     private readonly journey: JourneyService,
     private readonly notifications: NotificationsService,
     private readonly limits: RateLimitService,
+    private readonly blocks: BlocksService,
   ) {}
 
   /**
@@ -133,6 +135,7 @@ export class LogsService {
   async toggleLike(userId: string, logId: string) {
     const log = await this.visible(logId, userId);
     if (log.userId === userId) throw new BadRequestException('Você não pode curtir o próprio checkpoint.');
+    await this.blocks.assertCanInteract(userId, log.userId);
     await this.limits.hit('like', userId);
     const key = { userId_logId: { userId, logId } };
     const existing = await this.prisma.checkpointLike.findUnique({ where: key });
@@ -149,8 +152,9 @@ export class LogsService {
 
   async comments(logId: string, viewerId?: string): Promise<ReviewComment[]> {
     const log = await this.visible(logId, viewerId);
+    const hidden = await this.blocks.hiddenFor(viewerId);
     const rows = await this.prisma.checkpointComment.findMany({
-      where: { logId },
+      where: { logId, ...(hidden.length ? { userId: { notIn: hidden } } : {}) },
       orderBy: { createdAt: 'asc' },
       take: 200,
       select: { id: true, body: true, createdAt: true, userId: true, user: { select: userSummarySelect } },
@@ -166,6 +170,7 @@ export class LogsService {
 
   async addComment(userId: string, logId: string, body: string): Promise<ReviewComment> {
     const log = await this.visible(logId, userId);
+    await this.blocks.assertCanInteract(userId, log.userId);
     await this.limits.hit('comment', userId);
     const c = await this.prisma.checkpointComment.create({
       data: { logId, userId, body },

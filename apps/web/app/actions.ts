@@ -207,6 +207,15 @@ export async function followAction(username: string, follow: boolean) {
   return res;
 }
 
+/** Bloquear/desbloquear: atualiza o perfil da pessoa, o seu (contadores) e a lista em Configurações. */
+export async function blockAction(username: string, block: boolean) {
+  const res = await run(() => api(`/users/${encodeURIComponent(username)}/block`, { method: block ? 'POST' : 'DELETE' }));
+  revalidatePath(`/u/${username}`, 'layout');
+  revalidatePath('/settings/blocks');
+  revalidatePath('/feed');
+  return res;
+}
+
 export async function updateProfileAction(_: FormState, form: FormData): Promise<FormState> {
   const res = await run(() =>
     api<{ username: string }>('/me', {

@@ -6,6 +6,7 @@ import { reviewSelect, toReviewViews, userSummarySelect } from '../core/mappers'
 import { NotificationsService } from '../core/notifications.service';
 import { PrismaService } from '../core/prisma.service';
 import { RateLimitService } from '../core/rate-limit.service';
+import { BlocksService } from '../core/blocks.service';
 import { StatsService } from '../core/stats.service';
 
 type ReviewInput = z.output<typeof saveReviewSchema>;
@@ -18,6 +19,7 @@ export class SavesService {
     private readonly journey: JourneyService,
     private readonly notifications: NotificationsService,
     private readonly limits: RateLimitService,
+    private readonly blocks: BlocksService,
   ) {}
 
   /** Rejogar: só com o save atual fechado. Abre o Save N+1 e a estante volta para "Jogando". */
@@ -104,6 +106,7 @@ export class SavesService {
     const save = await this.prisma.save.findFirst({ where: { id: saveId, review: { not: null } }, select: { id: true, userId: true } });
     if (!save) throw new NotFoundException('Review não encontrada');
     if (save.userId === userId) throw new BadRequestException('Você não pode curtir a própria review.');
+    await this.blocks.assertCanInteract(userId, save.userId);
     await this.limits.hit('like', userId);
 
     const key = { userId_saveId: { userId, saveId } };
@@ -126,8 +129,9 @@ export class SavesService {
   async comments(saveId: string, viewerId?: string): Promise<ReviewComment[]> {
     const save = await this.prisma.save.findUnique({ where: { id: saveId }, select: { userId: true } });
     if (!save) throw new NotFoundException('Review não encontrada');
+    const hidden = await this.blocks.hiddenFor(viewerId);
     const rows = await this.prisma.reviewComment.findMany({
-      where: { saveId },
+      where: { saveId, ...(hidden.length ? { userId: { notIn: hidden } } : {}) },
       orderBy: { createdAt: 'asc' },
       take: 200,
       select: { id: true, body: true, createdAt: true, userId: true, user: { select: userSummarySelect } },
@@ -145,6 +149,7 @@ export class SavesService {
     const save = await this.prisma.save.findUnique({ where: { id: saveId }, select: { review: true, userId: true } });
     if (!save) throw new NotFoundException('Review não encontrada');
     if (!save.review) throw new ForbiddenException('Só é possível responder saves com review');
+    await this.blocks.assertCanInteract(userId, save.userId);
     await this.limits.hit('comment', userId);
     const c = await this.prisma.reviewComment.create({
       data: { saveId, userId, body },

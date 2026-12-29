@@ -6011,3 +6011,121 @@ html:has(.sheet[open]) {
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
+
+/* ==========================================================================
+   Bloquear: menu ⋯ do perfil, aviso e lista em Configurações
+   ========================================================================== */
+.profile-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-icon {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
+.btn-danger {
+  background: var(--st-dropped);
+  border-color: var(--st-dropped);
+  color: #1a0606;
+}
+
+.btn-danger:hover {
+  filter: brightness(1.08);
+}
+
+.profile-menu {
+  z-index: 30;
+  min-width: 240px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.menu-panel button.menu-danger {
+  color: var(--st-dropped);
+}
+
+.block-confirm {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+  max-width: 280px;
+}
+
+.block-confirm strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.block-confirm p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.block-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.menu-panel .block-confirm-actions .btn {
+  width: auto;
+  padding: 0 12px;
+  text-align: center;
+}
+
+.menu-panel .block-confirm-actions .btn-danger,
+.menu-panel .block-confirm-actions .btn-danger:hover {
+  background: var(--st-dropped);
+  color: #1a0606;
+}
+
+.block-notice {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--st-dropped) 40%, var(--line));
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--st-dropped) 8%, transparent);
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.blocked-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.blocked-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.blocked-row > a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.blocked-row .muted {
+  font-size: 13px;
+}
+
+.profile-menu:has(.block-confirm) {
+  width: min(320px, calc(100vw - 24px));
+}
+
+.block-confirm {
+  max-width: none;
+}

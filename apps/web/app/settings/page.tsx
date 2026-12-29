@@ -33,6 +33,10 @@ export default async function SettingsPage() {
           <strong>Steam</strong>
           <span className="muted">Importe sua biblioteca e suas horas de jogo</span>
         </Link>
+        <Link href="/settings/blocks" className="settings-link">
+          <strong>Contas bloqueadas</strong>
+          <span className="muted">Veja e desbloqueie quem você bloqueou</span>
+        </Link>
       </div>
     </div>
   );

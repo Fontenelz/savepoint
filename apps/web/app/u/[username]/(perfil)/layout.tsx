@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Avatar } from '@/components/bits';
-import { FollowButton } from '@/components/FollowButton';
+import { ProfileActions } from '@/components/ProfileActions';
 import { Icon } from '@/components/Icon';
 import { ProfileTabs } from '@/components/ProfileTabs';
 import { getProfile } from '@/lib/profile';
@@ -30,7 +30,7 @@ export default async function ProfileLayout({
                 Editar perfil
               </Link>
             ) : viewer ? (
-              <FollowButton username={user.username} initial={profile.viewerFollows} />
+              <ProfileActions username={user.username} following={profile.viewerFollows} blocked={profile.viewerBlocks} />
             ) : null}
           </h1>
           {user.bio && <p>{user.bio}</p>}
@@ -69,6 +69,12 @@ export default async function ProfileLayout({
           </Link>
         </div>
       </header>
+      {profile.viewerBlocks && (
+        <p className="block-notice" role="status">
+          Você bloqueou <strong>@{user.username}</strong>. Vocês não se seguem e não podem curtir nem responder o conteúdo um do
+          outro.
+        </p>
+      )}
       <ProfileTabs username={user.username} counts={counts} />
       {children}
     </div>
