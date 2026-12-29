@@ -124,6 +124,7 @@ export class AuthService {
             following: true,
             followers: true,
             library: { where: { status: { in: FINISHED_STATUSES } } },
+            notifications: { where: { readAt: null } },
           },
         },
       },
@@ -135,6 +136,7 @@ export class AuthService {
       steamLinked: Boolean(steamId),
       googleLinked: Boolean(googleId),
       counts: { following: _count.following, followers: _count.followers, completed: _count.library },
+      unreadNotifications: _count.notifications,
     };
   }
 

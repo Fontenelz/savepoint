@@ -3,6 +3,7 @@ import { canRate, saveReviewSchema, type ReviewComment, type ReviewView, type Vi
 import type { z } from 'zod';
 import { isClosed, JourneyService, todayDate } from '../core/journey.service';
 import { reviewSelect, toReviewViews, userSummarySelect } from '../core/mappers';
+import { NotificationsService } from '../core/notifications.service';
 import { PrismaService } from '../core/prisma.service';
 import { StatsService } from '../core/stats.service';
 
@@ -14,6 +15,7 @@ export class SavesService {
     private readonly prisma: PrismaService,
     private readonly stats: StatsService,
     private readonly journey: JourneyService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Rejogar: só com o save atual fechado. Abre o Save N+1 e a estante volta para "Jogando". */
@@ -90,13 +92,18 @@ export class SavesService {
   }
 
   async toggleLike(userId: string, saveId: string) {
-    const save = await this.prisma.save.findFirst({ where: { id: saveId, review: { not: null } }, select: { id: true } });
+    const save = await this.prisma.save.findFirst({ where: { id: saveId, review: { not: null } }, select: { id: true, userId: true } });
     if (!save) throw new NotFoundException('Review não encontrada');
 
     const key = { userId_saveId: { userId, saveId } };
     const existing = await this.prisma.reviewLike.findUnique({ where: key });
-    if (existing) await this.prisma.reviewLike.delete({ where: key });
-    else await this.prisma.reviewLike.create({ data: { userId, saveId } });
+    if (existing) {
+      await this.prisma.reviewLike.delete({ where: key });
+      await this.notifications.retract('REVIEW_LIKE', userId, save.userId, { saveId });
+    } else {
+      await this.prisma.reviewLike.create({ data: { userId, saveId } });
+      await this.notifications.notify('REVIEW_LIKE', userId, save.userId, { saveId });
+    }
 
     const likeCount = await this.prisma.reviewLike.count({ where: { saveId } });
     return { liked: !existing, likeCount };
@@ -124,13 +131,14 @@ export class SavesService {
   }
 
   async addComment(userId: string, saveId: string, body: string): Promise<ReviewComment> {
-    const save = await this.prisma.save.findUnique({ where: { id: saveId }, select: { review: true } });
+    const save = await this.prisma.save.findUnique({ where: { id: saveId }, select: { review: true, userId: true } });
     if (!save) throw new NotFoundException('Review não encontrada');
     if (!save.review) throw new ForbiddenException('Só é possível responder saves com review');
     const c = await this.prisma.reviewComment.create({
       data: { saveId, userId, body },
       select: { id: true, body: true, createdAt: true, user: { select: userSummarySelect } },
     });
+    await this.notifications.notify('REVIEW_COMMENT', userId, save.userId, { saveId, commentId: c.id }, body);
     return { ...c, createdAt: c.createdAt.toISOString(), canDelete: true };
   }
 
@@ -143,5 +151,6 @@ export class SavesService {
     if (!c) throw new NotFoundException('Resposta não encontrada');
     if (c.userId !== userId && c.save.userId !== userId) throw new ForbiddenException();
     await this.prisma.reviewComment.delete({ where: { id: commentId } });
+    await this.notifications.retractComment(commentId);
   }
 }

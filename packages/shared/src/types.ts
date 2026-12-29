@@ -17,6 +17,8 @@ export interface Viewer extends UserSummary {
   googleLinked?: boolean;
   /** Contadores do menu lateral (celular). Só vem em GET /auth/me. */
   counts?: { following: number; followers: number; completed: number };
+  /** Notificações não lidas (sino do cabeçalho). Só vem em GET /auth/me. */
+  unreadNotifications?: number;
 }
 
 /** Conta Steam mostrada publicamente no perfil (selo com link). */
@@ -400,4 +402,34 @@ export interface SteamImportResult {
   /** Jogos novos criados no catálogo a partir da loja da Steam. */
   createdGames: number;
   skipped: { appId: string; reason: string }[];
+}
+
+// ─── Notificações ────────────────────────────────────────────────────────────
+
+export type NotificationType = 'REVIEW_LIKE' | 'REVIEW_COMMENT' | 'CHECKPOINT_LIKE' | 'CHECKPOINT_COMMENT' | 'FOLLOW';
+
+/** Onde a notificação leva: a review, o checkpoint ou o perfil de quem seguiu. */
+export type NotificationTarget =
+  | { kind: 'review'; saveId: string; owner: string; game: { slug: string; title: string } }
+  | { kind: 'checkpoint'; logId: string; owner: string; game: { slug: string; title: string } }
+  | { kind: 'user' };
+
+/**
+ * Um item do sino: eventos do mesmo tipo no mesmo alvo viram um só
+ * ("Ana e mais 2 curtiram sua review de Hades").
+ */
+export interface NotificationItem {
+  /** Id do evento mais recente do grupo. */
+  id: string;
+  type: NotificationType;
+  /** Até 3 pessoas, da mais recente para a mais antiga. */
+  actors: UserSummary[];
+  /** Total de pessoas no grupo. */
+  actorCount: number;
+  target: NotificationTarget;
+  /** Trecho da resposta mais recente (só em respostas). */
+  excerpt: string | null;
+  unread: boolean;
+  /** ISO do evento mais recente. */
+  createdAt: string;
 }

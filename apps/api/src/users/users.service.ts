@@ -34,6 +34,7 @@ import {
   userGameStateSelect,
   userSummarySelect,
 } from '../core/mappers';
+import { NotificationsService } from '../core/notifications.service';
 import { PrismaService } from '../core/prisma.service';
 
 /** Tem horas jogadas (ex.: importado da Steam sem status). */
@@ -45,7 +46,10 @@ const PLAYED_WHERE = {
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   private async findId(username: string) {
     const user = await this.prisma.user.findUnique({ where: { username }, select: { id: true } });
@@ -272,9 +276,12 @@ export class UsersService {
     if (targetId === viewerId) throw new BadRequestException('Você não pode seguir a si mesmo');
     const key = { followerId: viewerId, followingId: targetId };
     if (follow) {
-      await this.prisma.follow.upsert({ where: { followerId_followingId: key }, create: key, update: {} });
+      // skipDuplicates: seguir de novo (ou dois cliques) não dá erro nem avisa duas vezes.
+      const { count } = await this.prisma.follow.createMany({ data: [key], skipDuplicates: true });
+      if (count) await this.notifications.notify('FOLLOW', viewerId, targetId);
     } else {
       await this.prisma.follow.deleteMany({ where: key });
+      await this.notifications.retract('FOLLOW', viewerId, targetId);
     }
     return { following: follow };
   }

@@ -44,3 +44,12 @@ test('cria, reordena e exclui uma lista', async ({ page }) => {
   await page.waitForURL('/u/demo/lists');
   await expect(page.locator('.list-card', { hasText: title })).toHaveCount(0);
 });
+
+test('sino leva às notificações', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.notif-bell').click();
+  await expect(page).toHaveURL('/notificacoes');
+  await expect(page.getByRole('heading', { level: 1, name: 'Notificações' })).toBeVisible();
+  // Na própria página o contador some.
+  await expect(page.locator('.notif-badge')).toHaveCount(0);
+});
