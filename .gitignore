@@ -15,3 +15,8 @@ coverage
 .mcp.json
 skills-lock.json
 apps/web/AGENTS.md
+
+# Playwright (apps/web)
+apps/web/e2e/.auth/
+apps/web/e2e/.results/
+apps/web/e2e/.report/

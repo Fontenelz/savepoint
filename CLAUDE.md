@@ -84,7 +84,7 @@ Env: `apps/api/.env` (DATABASE_URL, JWT_SECRET, IGDB opcional) e `apps/web/.env.
 - [ ] Conferir visualmente o último ajuste do Top 10 (alinhamento do "1" com a margem — `.slider--rank` com `--rank-shift`).
 - [x] CI no GitHub Actions (`.github/workflows/ci.yml`): typecheck, build e `pnpm audit` (só alerta) em push na `main` e em PRs.
 - [x] Testes da API (Vitest, integração contra Postgres real): jornada/saves, login com limite e listas — `pnpm test`; banco `savepoint_test` (local no Docker, CI com serviço postgres). Arquivos `src/**/*.test.ts`, helpers em `apps/api/test/`.
-- [ ] Testes do web (Playwright) no CI.
+- [x] Testes no navegador (Playwright, `apps/web/e2e/`): login pela tela, home, jogo, editor de lista (cria/reordena/exclui) e folha de ações no celular — `pnpm --filter @savepoint/web e2e` (reaproveita o `pnpm dev`; local precisa de `LD_LIBRARY_PATH`/`FONTCONFIG_FILE` do Chromium, ver memória). No CI, job próprio com seed e web em modo dev (BotID bloqueia login em `next start` fora da Vercel).
 - [x] Limite de tentativas de login (8 erros/15 min por conta, guardado no banco — `LoginThrottle`).
 - [ ] Upload de foto de perfil (hoje todos usam a silhueta).
 - [ ] **Blob suspenso:** ver no painel quando o ciclo vira; então restaurar as URLs do Blob pelo backup (não gasta operações) ou manter as externas. Decidir armazenamento a longo prazo (esperar/Hobby, Pro ou Cloudflare R2). Nada grava no Blob até lá (import, sync, Steam dos usuários).

@@ -76,3 +76,64 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Compila o pacote compartilhado (dependência) e roda o Vitest; as migrations são aplicadas no globalSetup.
       - run: pnpm test
+
+  e2e:
+    name: Testes no navegador (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: savepoint
+          POSTGRES_PASSWORD: savepoint
+          POSTGRES_DB: savepoint_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U savepoint"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://savepoint:savepoint@localhost:5432/savepoint_e2e
+      JWT_SECRET: e2e-secret-so-para-o-ci
+      PORT: 3333
+      WEB_ORIGIN: http://localhost:3000
+      API_URL: http://localhost:3333/api
+      TURBO_TELEMETRY_DISABLED: 1
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # API compilada (e o pacote compartilhado, dependência do web) + banco com o seed de demonstração.
+      - run: pnpm turbo run build --filter=@savepoint/api
+      - name: Banco (migrations + seed)
+        working-directory: apps/api
+        run: |
+          pnpm exec prisma migrate deploy
+          pnpm exec prisma db seed
+
+      - name: Navegador do Playwright
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium-headless-shell
+
+      # O playwright.config.ts sobe a API (dist) e o web (modo dev) e espera os dois responderem.
+      - name: Playwright
+        working-directory: apps/web
+        run: pnpm e2e
+
+      - name: Relatório (em caso de falha)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/e2e/.report
+            apps/web/e2e/.results
+          retention-days: 7
