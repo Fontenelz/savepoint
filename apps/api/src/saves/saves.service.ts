@@ -74,7 +74,7 @@ export class SavesService {
       if (!review) {
         await tx.reviewLike.deleteMany({ where: { saveId } });
         await tx.reviewComment.deleteMany({ where: { saveId } });
-        await tx.notification.deleteMany({ where: { saveId, type: { in: ['REVIEW_LIKE', 'REVIEW_COMMENT'] } } });
+        await tx.notification.deleteMany({ where: { saveId, type: { in: ['REVIEW_LIKE', 'REVIEW_COMMENT', 'REVIEW_REPLY'] } } });
       }
       const entry = await tx.userGame.findUnique({
         where: { userId_gameId: { userId, gameId: save.gameId } },
@@ -150,7 +150,20 @@ export class SavesService {
       data: { saveId, userId, body },
       select: { id: true, body: true, createdAt: true, user: { select: userSummarySelect } },
     });
+    const before = await this.prisma.reviewComment.findMany({
+      where: { saveId, id: { not: c.id } },
+      distinct: ['userId'],
+      select: { userId: true },
+    });
     await this.notifications.notify('REVIEW_COMMENT', userId, save.userId, { saveId, commentId: c.id }, body);
+    await this.notifications.notifyThread(
+      'REVIEW_REPLY',
+      userId,
+      save.userId,
+      before.map((b) => b.userId),
+      { saveId, commentId: c.id },
+      body,
+    );
     return { ...c, createdAt: c.createdAt.toISOString(), canDelete: true };
   }
 

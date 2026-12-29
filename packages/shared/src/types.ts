@@ -415,7 +415,15 @@ export interface SteamImportResult {
 
 // ─── Notificações ────────────────────────────────────────────────────────────
 
-export type NotificationType = 'REVIEW_LIKE' | 'REVIEW_COMMENT' | 'CHECKPOINT_LIKE' | 'CHECKPOINT_COMMENT' | 'FOLLOW';
+export type NotificationType =
+  | 'REVIEW_LIKE'
+  | 'REVIEW_COMMENT'
+  | 'CHECKPOINT_LIKE'
+  | 'CHECKPOINT_COMMENT'
+  /** Alguém respondeu numa conversa em que você já respondeu (review/checkpoint de outra pessoa). */
+  | 'REVIEW_REPLY'
+  | 'CHECKPOINT_REPLY'
+  | 'FOLLOW';
 
 /** Onde a notificação leva: a review, o checkpoint ou o perfil de quem seguiu. */
 export type NotificationTarget =

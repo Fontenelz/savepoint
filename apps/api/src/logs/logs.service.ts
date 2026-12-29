@@ -122,7 +122,10 @@ export class LogsService {
   // Só em checkpoints que a pessoa pode ver: privado é só do dono.
 
   private async visible(id: string, viewerId?: string) {
-    const row = await this.prisma.logEntry.findFirst({ where: { id, ...visibleCheckpoints(viewerId) }, select: { userId: true } });
+    const row = await this.prisma.logEntry.findFirst({
+      where: { id, ...visibleCheckpoints(viewerId) },
+      select: { userId: true, isPublic: true },
+    });
     if (!row) throw new NotFoundException('Checkpoint não encontrado');
     return row;
   }
@@ -169,6 +172,22 @@ export class LogsService {
       select: { id: true, body: true, createdAt: true, user: { select: userSummarySelect } },
     });
     await this.notifications.notify('CHECKPOINT_COMMENT', userId, log.userId, { logId, commentId: c.id }, body);
+    // Checkpoint privado: só a dona vê, então não há conversa para avisar.
+    if (log.isPublic) {
+      const before = await this.prisma.checkpointComment.findMany({
+        where: { logId, id: { not: c.id } },
+        distinct: ['userId'],
+        select: { userId: true },
+      });
+      await this.notifications.notifyThread(
+        'CHECKPOINT_REPLY',
+        userId,
+        log.userId,
+        before.map((b) => b.userId),
+        { logId, commentId: c.id },
+        body,
+      );
+    }
     return { ...c, createdAt: c.createdAt.toISOString(), canDelete: true };
   }
 

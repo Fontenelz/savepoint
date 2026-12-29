@@ -358,6 +358,9 @@ enum NotificationType {
   REVIEW_COMMENT
   CHECKPOINT_LIKE
   CHECKPOINT_COMMENT
+  /// Resposta numa conversa de que a pessoa participa (já respondeu), sem ser a dona.
+  REVIEW_REPLY
+  CHECKPOINT_REPLY
   FOLLOW
 }
 

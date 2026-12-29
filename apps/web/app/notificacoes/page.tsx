@@ -85,6 +85,10 @@ function sentence(n: NotificationItem) {
       return <>{who(n)} {many ? 'curtiram' : 'curtiu'} seu checkpoint em {game}</>;
     case 'CHECKPOINT_COMMENT':
       return <>{who(n)} {many ? 'responderam' : 'respondeu'} seu checkpoint em {game}</>;
+    case 'REVIEW_REPLY':
+      return <>{who(n)} também {many ? 'responderam' : 'respondeu'} na conversa da review de {game}</>;
+    case 'CHECKPOINT_REPLY':
+      return <>{who(n)} também {many ? 'responderam' : 'respondeu'} na conversa do checkpoint em {game}</>;
     case 'FOLLOW':
       return <>{who(n)} {many ? 'começaram' : 'começou'} a seguir você</>;
   }
