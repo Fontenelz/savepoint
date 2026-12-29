@@ -301,3 +301,9 @@ export async function unlinkSteamAction() {
   revalidatePath('/settings/steam');
   return res;
 }
+
+// ─── Notificações ────────────────────────────────────────────────────────────
+
+export async function markNotificationsReadAction() {
+  await run(() => api('/notifications/read', { method: 'POST' }));
+}

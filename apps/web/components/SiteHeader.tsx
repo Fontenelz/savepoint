@@ -4,6 +4,7 @@ import { getViewer } from '@/lib/session';
 import { Icon } from './Icon';
 import { LogoFlag } from './LogoFlag';
 import { MobileDrawer } from './MobileDrawer';
+import { NotificationBell } from './NotificationBell';
 import { QuickLog } from './QuickLog';
 import { SteamHeaderLink } from './SteamHeaderLink';
 import { UserMenu } from './UserMenu';
@@ -80,6 +81,7 @@ async function HeaderUser() {
       {/* === false: sem a informação (API antiga), não mostra. */}
       {viewer.steamLinked === false && <SteamHeaderLink />}
       <QuickLog />
+      <NotificationBell unread={viewer.unreadNotifications ?? 0} />
       <UserMenu viewer={viewer} />
     </>
   ) : (

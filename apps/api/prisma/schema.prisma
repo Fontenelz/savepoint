@@ -65,6 +65,9 @@ model User {
   following          Follow[]            @relation("follower")
   followers          Follow[]            @relation("following")
   gamesCreated       Game[]              @relation("createdBy")
+
+  notifications     Notification[] @relation("notificationsReceived")
+  notificationsSent Notification[] @relation("notificationsSent")
 }
 
 model Game {
@@ -191,12 +194,13 @@ model Save {
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
 
-  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  game        Game            @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  platform    Platform?       @relation(fields: [platformId], references: [id], onDelete: SetNull)
-  checkpoints LogEntry[]
-  likes       ReviewLike[]
-  comments    ReviewComment[]
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game          Game            @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  platform      Platform?       @relation(fields: [platformId], references: [id], onDelete: SetNull)
+  checkpoints   LogEntry[]
+  likes         ReviewLike[]
+  comments      ReviewComment[]
+  notifications Notification[]
 
   @@unique([userId, gameId, number])
   @@index([gameId, reviewedAt])
@@ -234,12 +238,13 @@ model LogEntry {
   liked    Boolean @default(false)
   review   String?
 
-  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  game     Game                @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  save     Save                @relation(fields: [saveId], references: [id], onDelete: Cascade)
-  platform Platform?           @relation(fields: [platformId], references: [id], onDelete: SetNull)
-  likes    CheckpointLike[]
-  comments CheckpointComment[]
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game          Game                @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  save          Save                @relation(fields: [saveId], references: [id], onDelete: Cascade)
+  platform      Platform?           @relation(fields: [platformId], references: [id], onDelete: SetNull)
+  likes         CheckpointLike[]
+  comments      CheckpointComment[]
+  notifications Notification[]
 
   @@index([userId, playedOn])
   @@index([gameId, createdAt])
@@ -346,4 +351,41 @@ model LoginThrottle {
   key         String   @id
   failures    Int      @default(0)
   windowStart DateTime @default(now())
+}
+
+enum NotificationType {
+  REVIEW_LIKE
+  REVIEW_COMMENT
+  CHECKPOINT_LIKE
+  CHECKPOINT_COMMENT
+  FOLLOW
+}
+
+/// Aviso do sino do cabeçalho: uma linha por evento (curtida, resposta, seguidor), agrupada na leitura.
+/// Desfazer a ação (descurtir, apagar a resposta, deixar de seguir) apaga a notificação.
+model Notification {
+  id        String           @id @default(cuid())
+  /// Quem recebe.
+  userId    String
+  /// Quem fez.
+  actorId   String
+  type      NotificationType
+  saveId    String?
+  logId     String?
+  /// Resposta que gerou o aviso (ReviewComment ou CheckpointComment), para apagar junto.
+  commentId String?
+  /// Trecho da resposta (até 140 caracteres).
+  excerpt   String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user  User      @relation("notificationsReceived", fields: [userId], references: [id], onDelete: Cascade)
+  actor User      @relation("notificationsSent", fields: [actorId], references: [id], onDelete: Cascade)
+  save  Save?     @relation(fields: [saveId], references: [id], onDelete: Cascade)
+  log   LogEntry? @relation(fields: [logId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  /// Contador de não lidas (roda no /auth/me, em toda página).
+  @@index([userId, readAt])
+  @@index([commentId])
 }

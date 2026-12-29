@@ -5537,3 +5537,133 @@ html:has(.sheet[open]) {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Notificações (sino do cabeçalho + página /notificacoes)
+   ========================================================================== */
+.notif-bell {
+  position: relative;
+  padding-inline: 8px;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--heart);
+  color: #fff;
+  font: 700 11px/18px var(--font-mono);
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--nav-bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notif-badge {
+    animation: notif-badge-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.3);
+  }
+}
+
+@keyframes notif-badge-in {
+  from {
+    scale: 0;
+  }
+}
+
+.notif-page {
+  max-width: 720px;
+  padding-block: 28px 48px;
+}
+
+.notif-list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.notif-link {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text-2);
+}
+
+.notif-link:hover {
+  border-color: var(--line-2);
+  background: var(--surface);
+}
+
+.notif.unread .notif-link {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg-2));
+}
+
+.notif-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.notif-icon--heart {
+  color: var(--heart);
+}
+
+.notif-icon--chat {
+  color: var(--info);
+}
+
+.notif-icon--user {
+  color: var(--accent);
+}
+
+.notif-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.notif-faces {
+  display: flex;
+}
+
+.notif-faces > * + * {
+  margin-left: -8px;
+}
+
+.notif-faces > * {
+  box-shadow: 0 0 0 2px var(--bg-2);
+  border-radius: 50%;
+}
+
+.notif-text {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.notif-text strong {
+  color: var(--text);
+}
+
+.notif-text time {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.notif-excerpt {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

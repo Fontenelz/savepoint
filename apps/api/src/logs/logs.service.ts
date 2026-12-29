@@ -3,6 +3,7 @@ import { checkpointSchema, type CheckpointDetail, type CheckpointView, type Revi
 import type { z } from 'zod';
 import { JourneyService } from '../core/journey.service';
 import { checkpointSelect, fromDateString, toCheckpointView, userSummarySelect, visibleCheckpoints } from '../core/mappers';
+import { NotificationsService } from '../core/notifications.service';
 import { PrismaService } from '../core/prisma.service';
 import { StatsService } from '../core/stats.service';
 
@@ -15,6 +16,7 @@ export class LogsService {
     private readonly prisma: PrismaService,
     private readonly stats: StatsService,
     private readonly journey: JourneyService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /**
@@ -124,11 +126,16 @@ export class LogsService {
   }
 
   async toggleLike(userId: string, logId: string) {
-    await this.visible(logId, userId);
+    const log = await this.visible(logId, userId);
     const key = { userId_logId: { userId, logId } };
     const existing = await this.prisma.checkpointLike.findUnique({ where: key });
-    if (existing) await this.prisma.checkpointLike.delete({ where: key });
-    else await this.prisma.checkpointLike.create({ data: { userId, logId } });
+    if (existing) {
+      await this.prisma.checkpointLike.delete({ where: key });
+      await this.notifications.retract('CHECKPOINT_LIKE', userId, log.userId, { logId });
+    } else {
+      await this.prisma.checkpointLike.create({ data: { userId, logId } });
+      await this.notifications.notify('CHECKPOINT_LIKE', userId, log.userId, { logId });
+    }
     const likeCount = await this.prisma.checkpointLike.count({ where: { logId } });
     return { liked: !existing, likeCount };
   }
@@ -151,11 +158,12 @@ export class LogsService {
   }
 
   async addComment(userId: string, logId: string, body: string): Promise<ReviewComment> {
-    await this.visible(logId, userId);
+    const log = await this.visible(logId, userId);
     const c = await this.prisma.checkpointComment.create({
       data: { logId, userId, body },
       select: { id: true, body: true, createdAt: true, user: { select: userSummarySelect } },
     });
+    await this.notifications.notify('CHECKPOINT_COMMENT', userId, log.userId, { logId, commentId: c.id }, body);
     return { ...c, createdAt: c.createdAt.toISOString(), canDelete: true };
   }
 
@@ -168,6 +176,7 @@ export class LogsService {
     if (!c) throw new NotFoundException('Resposta não encontrada');
     if (c.userId !== userId && c.log.userId !== userId) throw new ForbiddenException();
     await this.prisma.checkpointComment.delete({ where: { id: commentId } });
+    await this.notifications.retractComment(commentId);
   }
 
   /** Mostrar/esconder um checkpoint dos outros. */
