@@ -84,15 +84,23 @@ export default async function HomePage() {
             <SectionHead title="Novidades dos amigos" href="/feed?tab=following" link="Ver no feed" />
             <div className="row-posters">
               {friends.slice(0, 6).map((log) => (
-                <Poster key={log.id} game={log.game}>
-                  <Link href={`/u/${log.user.username}`} title={`${log.user.displayName} ${checkpointVerb(log)} ${log.game.title}`}>
-                    <Avatar user={log.user} size={18} />
+                <div key={log.id} className="friend-post">
+                  <Poster game={log.game} />
+                  <Link
+                    href={`/u/${log.user.username}`}
+                    className="friend-post-user"
+                    title={`${log.user.displayName} ${checkpointVerb(log)} ${log.game.title}`}
+                  >
+                    <span className="friend-post-avatar" aria-hidden>
+                      <Avatar user={log.user} size={36} />
+                    </span>
+                    <strong>{log.user.displayName}</strong>
                   </Link>
-                  <span style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+                  <div className="friend-post-meta">
                     <Stars rating={checkpointRating(log)} />
-                    {log.note && <Icon name="text" size={11} />}
-                  </span>
-                </Poster>
+                    {log.note && <Icon name="text" size={12} />}
+                  </div>
+                </div>
               ))}
             </div>
           </section>

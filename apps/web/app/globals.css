@@ -978,6 +978,59 @@ a.chip:hover {
   gap: 14px;
 }
 
+/* Novidades dos amigos: foto sobre o canto da capa, nome e nota embaixo */
+.friend-post-user {
+  position: relative;
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.friend-post-user strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-post-user:hover {
+  color: var(--text);
+}
+
+/* Presa ao topo da linha do nome, que começa 8px abaixo da capa: passa 3px da base dela */
+.friend-post-avatar {
+  position: absolute;
+  left: -3px;
+  bottom: calc(100% + 5px);
+  z-index: 4;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* Capa gerada: o título fica acima da foto, em vez de atrás dela */
+.friend-post .cover-gen {
+  padding-bottom: 40px;
+}
+
+/* O nome do jogo (hover) começa depois da foto */
+.friend-post .poster-tip {
+  padding-left: 42px;
+}
+
+.friend-post-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.friend-post-meta .stars {
+  font-size: 12px;
+}
+
 /* Status mini-badge no canto da capa */
 .status-pip {
   position: absolute;
