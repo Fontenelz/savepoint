@@ -27,7 +27,7 @@ export function LikeButton({
   const count = <span className="like-count">{state.count}</span>;
   if (!enabled) {
     return (
-      <span className="like-btn" title={label} aria-label={label}>
+      <span className="like-btn" role="img" title={label} aria-label={label}>
         <Icon name="heart" size={17} /> {count}
       </span>
     );

@@ -25,7 +25,7 @@ export default async function UserListsPage({ params }: { params: Promise<{ user
       ) : (
         <div className="grid-lists">
           {lists.map((l) => (
-            <ListCard key={l.id} list={l} />
+            <ListCard key={l.id} list={l} heading="h2" />
           ))}
         </div>
       )}

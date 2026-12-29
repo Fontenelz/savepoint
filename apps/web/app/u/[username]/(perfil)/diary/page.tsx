@@ -36,12 +36,16 @@ export default async function DiaryPage({
           <tr>
             <th className="c-month">Mês</th>
             <th className="c-day">Dia</th>
-            <th className="thumb" />
+            <th className="thumb">
+              <span className="sr-only">Capa</span>
+            </th>
             <th>Jogo</th>
             <th className="c-rating">Checkpoint</th>
             <th className="hide-sm">Plataforma</th>
             <th className="hide-sm">Horas</th>
-            <th className="c-icons" />
+            <th className="c-icons">
+              <span className="sr-only">Detalhes</span>
+            </th>
           </tr>
         </thead>
         <tbody>

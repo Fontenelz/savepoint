@@ -32,7 +32,7 @@ export default async function ListsPage({ searchParams }: { searchParams: Promis
         ) : (
           <div className="grid-lists">
             {data.items.map((l) => (
-              <ListCard key={l.id} list={l} />
+              <ListCard key={l.id} list={l} heading="h2" />
             ))}
           </div>
         )}

@@ -141,7 +141,7 @@ export default async function GamePage({ params }: Props) {
       </div>
 
       <div className="shell game-layout">
-        <aside className="game-cover">
+        <aside className="game-cover" aria-label="Ficha do jogo">
           <div className="game-cover-art">
             <CoverCard
               game={game}
@@ -303,7 +303,7 @@ export default async function GamePage({ params }: Props) {
           </p>
         </section>
 
-        <aside className="game-side">
+        <aside className="game-side" aria-label="Suas ações e números da comunidade">
           <Suspense fallback={<Skel h={340} r="var(--radius-lg)" className="hide-sm" />}>
             <PersonalActions game={game} />
           </Suspense>

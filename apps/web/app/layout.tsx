@@ -39,6 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={`${display.variable} ${cover.variable} ${inter.variable} ${jet.variable}`}>
       <body>
+        <a href="#conteudo" className="skip-link">
+          Pular para o conteúdo
+        </a>
         {/* useSearchParams exige Suspense; sem fallback (a barra só aparece ao navegar). */}
         <Suspense fallback={null}>
           <NavProgress />
@@ -48,7 +51,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <NavHistory />
         </Suspense>
         <SiteHeader />
-        <main>{children}</main>
+        <main id="conteudo" tabIndex={-1}>
+          {children}
+        </main>
         <SiteFooter />
         {/* Web Vitals de quem usa o site de verdade (painel da Vercel → Speed Insights). Lê a rota: fica no Suspense. */}
         <Suspense fallback={null}>
