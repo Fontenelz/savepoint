@@ -50,13 +50,13 @@ export function UserMenu({ viewer }: { viewer: Viewer }) {
         ref={trigger}
         type="button"
         className="menu-trigger"
+        aria-label={`Menu de ${viewer.displayName}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
       >
         <Avatar user={viewer} size={30} />
-        <span className="hide-sm">{viewer.displayName.split(' ')[0]}</span>
       </button>
       {open && (
         <div className="menu-panel" id={panelId} role="menu" onClick={(e) => (e.target as HTMLElement).closest('a') && setOpen(false)}>
