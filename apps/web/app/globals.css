@@ -5933,3 +5933,81 @@ html:has(.sheet[open]) {
     font-size: 12px;
   }
 }
+
+/* ==========================================================================
+   Seguidores / seguindo (/u/:u/followers e /following)
+   ========================================================================== */
+.connections {
+  max-width: 680px;
+}
+
+.connections-tabs {
+  position: static;
+  background: none;
+  backdrop-filter: none;
+}
+
+.connections-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.connection-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.connection-text {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.connection-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.connection-who:hover .connection-name {
+  text-decoration: underline;
+}
+
+.connection-badge {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2, var(--surface));
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.connection-handle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.connection-bio {
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}

@@ -298,6 +298,15 @@ export interface QueueData {
   backlog: QueueItem[];
 }
 
+/** Uma pessoa nas páginas de seguidores/seguindo (GET /users/:u/followers e /following). */
+export interface FollowEntry extends UserSummary {
+  bio: string | null;
+  /** Quem está vendo segue esta pessoa (false sem login). */
+  viewerFollows: boolean;
+  /** Esta pessoa segue quem está vendo (false sem login). */
+  followsViewer: boolean;
+}
+
 export interface Paginated<T> {
   items: T[];
   page: number;

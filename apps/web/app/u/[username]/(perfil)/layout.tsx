@@ -59,14 +59,14 @@ export default async function ProfileLayout({
             <b>{counts.hours.toLocaleString('pt-BR')}</b>
             <span>Horas</span>
           </div>
-          <div>
+          <Link href={`${base}/followers`}>
             <b>{counts.followers}</b>
             <span>Seguidores</span>
-          </div>
-          <div>
+          </Link>
+          <Link href={`${base}/following`}>
             <b>{counts.following}</b>
             <span>Seguindo</span>
-          </div>
+          </Link>
         </div>
       </header>
       <ProfileTabs username={user.username} counts={counts} />

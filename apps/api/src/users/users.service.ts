@@ -8,6 +8,7 @@ import {
   type LibraryQuery,
   type ListSummary,
   type CheckpointView,
+  type FollowEntry,
   type ReviewView,
   type Paginated,
   type PlayStatus,
@@ -271,6 +272,41 @@ export class UsersService {
       select: listSummarySelect,
     });
     return toListSummaries(this.prisma, rows);
+  }
+
+  /**
+   * Seguidores ou quem a pessoa segue, do follow mais recente para o mais antigo. Para quem está
+   * logado, cada linha diz se ele segue a pessoa e se ela o segue (2 consultas só sobre a página).
+   */
+  async connections(
+    username: string,
+    kind: 'followers' | 'following',
+    page: number,
+    viewerId?: string,
+  ): Promise<Paginated<FollowEntry>> {
+    const userId = await this.findId(username);
+    const pageSize = 30;
+    const where = kind === 'followers' ? { followingId: userId } : { followerId: userId };
+    const person = { select: { ...userSummarySelect, bio: true } };
+    const query = { where, orderBy: { createdAt: 'desc' as const }, ...paginate(page, pageSize) };
+    const [people, total] = await Promise.all([
+      kind === 'followers'
+        ? this.prisma.follow.findMany({ ...query, select: { follower: person } }).then((r) => r.map((f) => f.follower))
+        : this.prisma.follow.findMany({ ...query, select: { following: person } }).then((r) => r.map((f) => f.following)),
+      this.prisma.follow.count({ where }),
+    ]);
+    const ids = people.map((p) => p.id);
+    const [iFollow, followMe] =
+      viewerId && ids.length
+        ? await Promise.all([
+            this.prisma.follow.findMany({ where: { followerId: viewerId, followingId: { in: ids } }, select: { followingId: true } }),
+            this.prisma.follow.findMany({ where: { followingId: viewerId, followerId: { in: ids } }, select: { followerId: true } }),
+          ])
+        : [[], []];
+    const following = new Set(iFollow.map((f) => f.followingId));
+    const followers = new Set(followMe.map((f) => f.followerId));
+    const items = people.map((p) => ({ ...p, viewerFollows: following.has(p.id), followsViewer: followers.has(p.id) }));
+    return paged(items, total, page, pageSize);
   }
 
   async follow(viewerId: string, username: string, follow: boolean) {

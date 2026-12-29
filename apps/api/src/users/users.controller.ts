@@ -61,6 +61,18 @@ export class UsersController {
     return this.users.lists(username);
   }
 
+  @Get('users/:username/followers')
+  @OptionalAuth()
+  followers(@Param('username') username: string, @Query(pageQuery) query: { page: number }, @CurrentUser() user?: AuthUser) {
+    return this.users.connections(username, 'followers', query.page, user?.id);
+  }
+
+  @Get('users/:username/following')
+  @OptionalAuth()
+  following(@Param('username') username: string, @Query(pageQuery) query: { page: number }, @CurrentUser() user?: AuthUser) {
+    return this.users.connections(username, 'following', query.page, user?.id);
+  }
+
   @Post('users/:username/follow')
   @Auth()
   follow(@Param('username') username: string, @CurrentUser() user: AuthUser) {

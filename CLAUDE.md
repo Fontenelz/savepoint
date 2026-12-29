@@ -40,6 +40,8 @@ Env: `apps/api/.env` (DATABASE_URL, JWT_SECRET, IGDB opcional) e `apps/web/.env.
   - Status da estante reflete o save atual; fechado → Jogando reabre o mesmo save; "Rejogar" (`POST /saves/replay`) abre o próximo. Reviews, curtidas e respostas em `/saves/:id`.
   - Sugestão "sem fim" (`Game.endlessHint`, `catalog/endless-hint.ts`): esportes, MMO, só multijogador (loja da Steam) ou curado sem tempo para zerar. Só destaca "Sem fim" no painel; `pnpm catalog:endless` recalcula.
 - Listas (livres ou ranqueadas), follows, feed de atividade, sugestões de quem seguir.
+- **Notificações** (`Notification`, `NotificationsService`): curtidas, respostas e novos seguidores, agrupadas na leitura; sino no cabeçalho + `/notificacoes`. Avisos de review apagada não aparecem nem contam.
+- **Regras sociais:** limite de frequência no banco (`RateLimit`, `RateLimitService`: curtidas 120, respostas 20, seguir 60 por 10 min → 429); ninguém curte a própria review/checkpoint (400; no site vira só contador); apagar o texto da review apaga curtidas, respostas e avisos dela.
 - Estatísticas desnormalizadas em `Game` (`StatsService`).
 - Endpoints principais: `/home`, `/games`, `/games/:slug`, `/library/:gameId`, `/logs`, `/lists`, `/users/:username` (+ `/games`, `/diary`, `/reviews`, `/lists`, `/queue`), `/feed`, `/catalog/*`.
 
@@ -59,6 +61,7 @@ Env: `apps/api/.env` (DATABASE_URL, JWT_SECRET, IGDB opcional) e `apps/web/.env.
 - Imagens de lista usam as fontes do site (Bricolage Grotesque, Big Shoulders — OFL, em `apps/web/assets/fonts`, incluídas na função via `outputFileTracingIncludes`). Cuidado no gerador (Satori): fragmento `<>` como filho pode sumir com o 2º elemento — usar `<div>`.
 - Steam: quem não conectou vê o logo da Steam ao lado do "+" no cabeçalho (`SteamHeaderLink`, dica só no hover); o antigo cartão grande da home foi removido.
 - Perfil com HUD de contadores, Top 4, carrosséis, diário por mês, abas.
+- Capa da página do jogo é uma **carta 3D** (`CoverCard`, Motion): voa para o centro (`layoutId`), inclina com o mouse e vira para mostrar o verso com a ficha do jogo.
 - Componentes-chave: `Slider` (carrossel com scroll-snap, tamanhos `md`/`lg`/`rank`), `QueueCarousel`, `TopRanking`, `UserMenu` (fecha ao clicar fora/Esc/navegar), `ShareButton` (link, imagem de Stories ou várias imagens), `Avatar` (silhueta, sem iniciais).
 - Responsivo verificado em 360/390px (sem overflow horizontal) e desktop.
 
@@ -91,6 +94,7 @@ Env: `apps/api/.env` (DATABASE_URL, JWT_SECRET, IGDB opcional) e `apps/web/.env.
 - [ ] Imagens faltando: *Final Fantasy VII Remake* e *Horizon Chase Turbo* (download bloqueado/limitado na rede da empresa — rodar `pnpm catalog:sync` fora dela); *Minecraft* não tem capa na Wikipedia. Exclusivos de console não têm banner (vem da Steam).
 - [x] Importar biblioteca e horas da Steam: Configurações → Steam (OpenID + `STEAM_API_KEY`), importação automática em lotes ao conectar (`SteamModule`). Também `pnpm catalog:import` (IGDB em massa).
 - [ ] "O que jogo agora?" — sugestão do backlog pelo tempo disponível.
-- [ ] Retrospectiva anual compartilhável; comentários em reviews; notificações.
+- [x] Notificações (PR #59) e regras sociais (PR #60).
+- [ ] Retrospectiva anual compartilhável; respostas avisando todos os participantes; bloquear/denunciar. Plano completo em `docs/ROADMAP.md` (local, fora do git).
 - [x] **Deploy na Vercel** (ver `DEPLOY.md`): `savepoint-api` (https://savepoint-api.vercel.app/api) e `savepoint-web` (https://savepoint-hub.vercel.app), Neon (Postgres) + Vercel Blob, deploy automático a cada push na `main`.
 - [ ] Acesso pelo celular físico: exige `portproxy` + regra de firewall no Windows (WSL2) — ver histórico/README; rede da empresa pode bloquear.
