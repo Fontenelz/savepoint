@@ -16,6 +16,7 @@ import { Suspense, cache } from 'react';
 import { Avatar, Histogram, ListCard, Poster, SectionHead, ShelfBar, Stars } from '@/components/bits';
 import { GameActions, OpenLogButton } from '@/components/GameActions';
 import { FallbackImg } from '@/components/FallbackImg';
+import { CoverCard } from '@/components/CoverCard';
 import { GameCover } from '@/components/GameCover';
 import { GameTopBar } from '@/components/GameTopBar';
 import { Icon, STATUS_COLOR } from '@/components/Icon';
@@ -142,7 +143,22 @@ export default async function GamePage({ params }: Props) {
       <div className="shell game-layout">
         <aside className="game-cover">
           <div className="game-cover-art">
-            <GameCover game={game} />
+            <CoverCard
+              game={game}
+              back={{
+                developer: game.developer,
+                summary: game.summary,
+                genres: game.genres.map((g) => g.name),
+                platforms: game.platformList.map((p) => p.short),
+                avgHours: game.avgHours ? `~${formatHours(game.avgHours)}` : null,
+                rating: stats.ratingAvg != null ? formatAvg(stats.ratingAvg) : null,
+                ratingCount: stats.ratingCount,
+                played,
+                completed: stats.statusCounts.COMPLETED + stats.statusCounts.MASTERED,
+                likes: stats.likeCount,
+                lists: stats.listCount,
+              }}
+            />
           </div>
 
           <dl className="facts">

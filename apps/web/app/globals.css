@@ -5667,3 +5667,269 @@ html:has(.sheet[open]) {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+
+/* ==========================================================================
+   Capa como carta 3D (CoverCard): voa para o centro, inclina e vira
+   ========================================================================== */
+.cover-card-slot {
+  position: relative;
+  aspect-ratio: 3 / 4;
+}
+
+.cover-card-trigger {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  cursor: zoom-in;
+}
+
+.cover-card-trigger .cover {
+  width: 100%;
+}
+
+.cover-card-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.card-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.card-stage {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  perspective: 1200px;
+}
+
+.card3d {
+  position: relative;
+  width: min(340px, 78vw, calc((100dvh - 140px) * 0.75));
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  cursor: pointer;
+  transform-style: preserve-3d;
+}
+
+.card3d:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
+.card3d-inner {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+}
+
+.card3d-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 30px 70px rgb(0 0 0 / 0.7);
+}
+
+.card3d-front .cover {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.card3d-back {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--surface), var(--bg-2));
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line-2));
+}
+
+.card3d-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+.card-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 20px 16px;
+  text-align: left;
+  color: var(--text-2);
+}
+
+.card-back-head {
+  display: grid;
+  gap: 4px;
+}
+
+.card-back-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.card-back-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.card-back-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.card-back-stat {
+  display: grid;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.25);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.card-back-value {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.card-back-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.card-back-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.card-back-platforms {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.card-back-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.card-back-foot span {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.card-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.card-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.card-back-value svg {
+  color: var(--star, #ffc53d);
+  vertical-align: -1px;
+}
+
+.card-back-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* Carta pequena (celular): verso mais compacto, sinopse em 3 linhas. */
+@media (max-width: 480px) {
+  .card-back {
+    gap: 10px;
+    padding: 16px 14px 12px;
+  }
+
+  .card-back-title {
+    font-size: 19px;
+  }
+
+  .card-back-stats {
+    gap: 6px;
+  }
+
+  .card-back-stat {
+    padding: 6px 4px;
+  }
+
+  .card-back-value {
+    font-size: 14px;
+  }
+
+  .card-back-label {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .card-back-summary {
+    -webkit-line-clamp: 3;
+    font-size: 12px;
+  }
+}
