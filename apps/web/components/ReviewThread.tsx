@@ -14,6 +14,7 @@ import {
 import { relativeTime } from '@/lib/format';
 import { Avatar } from './bits';
 import { Icon } from './Icon';
+import { ReportButton } from './ReportDialog';
 
 const ACTIONS = {
   review: { get: getCommentsAction, add: addCommentAction, remove: deleteCommentAction },
@@ -139,6 +140,14 @@ export function ReviewThread({
                 <Link href={`/u/${c.user.username}`}>{c.user.displayName}</Link>
                 {page && <span className="thread-handle">@{c.user.username}</span>}
                 <span>{relativeTime(c.createdAt)}</span>
+                {viewer && viewer.id !== c.user.id && (
+                  <ReportButton
+                    targetType={target === 'review' ? 'REVIEW_COMMENT' : 'CHECKPOINT_COMMENT'}
+                    targetId={c.id}
+                    owner={c.user.username}
+                    className="thread-report"
+                  />
+                )}
                 {c.canDelete && (
                   <button type="button" className="thread-delete" onClick={() => remove(c.id)} aria-label="Apagar resposta">
                     <Icon name="trash" size={12} />

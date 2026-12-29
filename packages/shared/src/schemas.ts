@@ -121,6 +121,26 @@ export const libraryQuerySchema = z.object({
 });
 export type LibraryQuery = z.infer<typeof libraryQuerySchema>;
 
+export const REPORT_TARGETS = ['USER', 'REVIEW', 'CHECKPOINT', 'REVIEW_COMMENT', 'CHECKPOINT_COMMENT'] as const;
+export const REPORT_REASONS = ['SPAM', 'HARASSMENT', 'HATE', 'SEXUAL', 'SPOILER', 'OTHER'] as const;
+export const REPORT_STATUSES = ['OPEN', 'RESOLVED', 'DISMISSED'] as const;
+
+export const reportSchema = z
+  .object({
+    targetType: z.enum(REPORT_TARGETS),
+    targetId: z.string().min(1).max(40),
+    reason: z.enum(REPORT_REASONS),
+    details: z.string().trim().max(500).optional().nullable(),
+  })
+  // "Outro motivo" precisa de uma explicação.
+  .refine((r) => r.reason !== 'OTHER' || (r.details?.length ?? 0) >= 5, {
+    message: 'Conte em poucas palavras o que aconteceu.',
+    path: ['details'],
+  });
+export type ReportInput = z.infer<typeof reportSchema>;
+
+export const reportStatusSchema = z.object({ status: z.enum(REPORT_STATUSES) });
+
 export const pageQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
 });

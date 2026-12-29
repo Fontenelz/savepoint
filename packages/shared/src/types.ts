@@ -309,6 +309,26 @@ export interface FollowEntry extends UserSummary {
   followsViewer: boolean;
 }
 
+export type ReportTarget = 'USER' | 'REVIEW' | 'CHECKPOINT' | 'REVIEW_COMMENT' | 'CHECKPOINT_COMMENT';
+export type ReportReason = 'SPAM' | 'HARASSMENT' | 'HATE' | 'SEXUAL' | 'SPOILER' | 'OTHER';
+export type ReportStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED';
+
+/** Uma denúncia na página de moderação (/admin/denuncias). */
+export interface AdminReport {
+  id: string;
+  targetType: ReportTarget;
+  reason: ReportReason;
+  details: string | null;
+  excerpt: string | null;
+  path: string;
+  status: ReportStatus;
+  createdAt: string;
+  reporter: UserSummary;
+  targetUser: UserSummary;
+  /** Quantas pessoas denunciaram o mesmo alvo. */
+  sameTarget: number;
+}
+
 export interface Paginated<T> {
   items: T[];
   page: number;

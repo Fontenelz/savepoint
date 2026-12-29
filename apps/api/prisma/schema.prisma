@@ -70,6 +70,8 @@ model User {
   notificationsSent Notification[] @relation("notificationsSent")
   blocking          Block[]        @relation("blocker")
   blockedBy         Block[]        @relation("blocked")
+  reportsMade       Report[]       @relation("reporter")
+  reportsReceived   Report[]       @relation("reported")
 }
 
 model Game {
@@ -366,6 +368,55 @@ model Block {
   @@id([blockerId, blockedId])
   /// Quem me bloqueou (a PK começa por blockerId).
   @@index([blockedId])
+}
+
+enum ReportTarget {
+  USER
+  REVIEW
+  CHECKPOINT
+  REVIEW_COMMENT
+  CHECKPOINT_COMMENT
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  HATE
+  SEXUAL
+  SPOILER
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+/// Denúncia de um perfil, review, checkpoint ou resposta. Guarda uma cópia do texto e o link do
+/// momento da denúncia (o conteúdo pode ser apagado depois). Analisada em /admin/denuncias.
+model Report {
+  id           String       @id @default(cuid())
+  reporterId   String
+  targetType   ReportTarget
+  targetId     String
+  /// Dono do conteúdo denunciado (ou a própria pessoa, em USER).
+  targetUserId String
+  reason       ReportReason
+  details      String?
+  excerpt      String?
+  /// Página onde o conteúdo aparece.
+  path         String
+  status       ReportStatus @default(OPEN)
+  createdAt    DateTime     @default(now())
+  resolvedAt   DateTime?
+
+  reporter   User @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetUser User @relation("reported", fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  /// Uma denúncia por pessoa e alvo (denunciar de novo atualiza o motivo).
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, createdAt])
 }
 
 enum NotificationType {

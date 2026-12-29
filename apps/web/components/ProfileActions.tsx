@@ -5,13 +5,25 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useTransition } fr
 import { blockAction } from '@/app/actions';
 import { FollowButton } from './FollowButton';
 import { Icon } from './Icon';
+import { ReportDialog } from './ReportDialog';
 
 /**
  * Ações no perfil de outra pessoa: Seguir (ou Desbloquear, se você a bloqueou) e o menu ⋯ com
- * Bloquear/Desbloquear. Bloquear pede confirmação dentro do próprio menu.
+ * Bloquear/Desbloquear e Denunciar. Bloquear pede confirmação dentro do próprio menu.
  */
-export function ProfileActions({ username, following, blocked }: { username: string; following: boolean; blocked: boolean }) {
+export function ProfileActions({
+  userId,
+  username,
+  following,
+  blocked,
+}: {
+  userId: string;
+  username: string;
+  following: boolean;
+  blocked: boolean;
+}) {
   const [open, setOpen] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -117,10 +129,23 @@ export function ProfileActions({ username, following, blocked }: { username: str
                 Bloquear @{username}
               </button>
             )}
+            {!confirming && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  setReporting(true);
+                }}
+              >
+                Denunciar @{username}
+              </button>
+            )}
             {error && <p className="form-error">{error}</p>}
           </div>
         )}
       </div>
+      <ReportDialog open={reporting} onClose={() => setReporting(false)} targetType="USER" targetId={userId} owner={username} />
     </span>
   );
 }

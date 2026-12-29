@@ -70,3 +70,13 @@ export const LIBRARY_FILTERS = ['all', 'played', 'liked', 'rated', ...PLAY_STATU
 export type LibraryFilter = (typeof LIBRARY_FILTERS)[number];
 
 export const MAX_FAVORITES = 4;
+
+/** Motivos de denúncia, na ordem do formulário. */
+export const REPORT_REASON_LABEL = {
+  SPAM: 'Spam ou propaganda',
+  HARASSMENT: 'Assédio ou ofensa',
+  HATE: 'Discurso de ódio',
+  SEXUAL: 'Conteúdo sexual',
+  SPOILER: 'Spoiler sem aviso',
+  OTHER: 'Outro motivo',
+} as const;
