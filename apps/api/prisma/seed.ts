@@ -98,7 +98,8 @@ async function main() {
   }
 
   console.log('🗂️  Estantes, diários e reviews...');
-  const reviewSaveIds: string[] = [];
+  /** Reviews publicadas e quem escreveu (ninguém curte a própria review). */
+  const reviewSaves: { id: string; userId: string }[] = [];
   for (const u of USERS) {
     const userId = users.get(u.username)!;
     const taste = TASTES[u.username];
@@ -186,7 +187,7 @@ async function main() {
             reviewedAt: withReview && endedAt ? new Date(endedAt.getTime() + 1000 * 60 * 60 * 20) : withReview ? daysAgo(0) : null,
           },
         });
-        if (withReview) reviewSaveIds.push(save.id);
+        if (withReview) reviewSaves.push({ id: save.id, userId });
 
         const checkpoints: { kind: 'STARTED' | 'SESSION' | 'CLOSED'; day: number; note?: string }[] = [
           { kind: 'STARTED', day: sv.start },
@@ -223,9 +224,9 @@ async function main() {
       if (a !== b && rand() < 0.7) await prisma.follow.create({ data: { followerId: a, followingId: b } });
     }
   }
-  for (const saveId of reviewSaveIds) {
+  for (const { id: saveId, userId: author } of reviewSaves) {
     for (const u of ids) {
-      if (rand() < 0.35) await prisma.reviewLike.create({ data: { userId: u, saveId } }).catch(() => undefined);
+      if (u !== author && rand() < 0.35) await prisma.reviewLike.create({ data: { userId: u, saveId } }).catch(() => undefined);
     }
   }
 
