@@ -25,6 +25,7 @@ pnpm db:up        # Postgres no Docker (localhost:5433)
 pnpm db:migrate
 pnpm db:seed      # catálogo + usuários demo + busca de capas (sync)
 pnpm dev          # web :3000, api :3333
+pnpm test         # testes da API (cria/migra o banco savepoint_test; precisa do pnpm db:up)
 ```
 Login demo: `demo` / `savepoint123` (também `ana`, `bruno`, `carol`, `davi`, `elis`). Não aparece mais na tela de login (removido em 14/12/2026) — só para desenvolvimento/testes.
 
@@ -82,7 +83,8 @@ Env: `apps/api/.env` (DATABASE_URL, JWT_SECRET, IGDB opcional) e `apps/web/.env.
 
 - [ ] Conferir visualmente o último ajuste do Top 10 (alinhamento do "1" com a margem — `.slider--rank` com `--rank-shift`).
 - [x] CI no GitHub Actions (`.github/workflows/ci.yml`): typecheck, build e `pnpm audit` (só alerta) em push na `main` e em PRs.
-- [ ] Testes: nenhum ainda (Jest/Vitest na API, Playwright no web) — adicionar ao CI quando existirem.
+- [x] Testes da API (Vitest, integração contra Postgres real): jornada/saves, login com limite e listas — `pnpm test`; banco `savepoint_test` (local no Docker, CI com serviço postgres). Arquivos `src/**/*.test.ts`, helpers em `apps/api/test/`.
+- [ ] Testes do web (Playwright) no CI.
 - [x] Limite de tentativas de login (8 erros/15 min por conta, guardado no banco — `LoginThrottle`).
 - [ ] Upload de foto de perfil (hoje todos usam a silhueta).
 - [ ] **Blob suspenso:** ver no painel quando o ciclo vira; então restaurar as URLs do Blob pelo backup (não gasta operações) ou manter as externas. Decidir armazenamento a longo prazo (esperar/Hobby, Pro ou Cloudflare R2). Nada grava no Blob até lá (import, sync, Steam dos usuários).
