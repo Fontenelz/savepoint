@@ -68,6 +68,8 @@ model User {
 
   notifications     Notification[] @relation("notificationsReceived")
   notificationsSent Notification[] @relation("notificationsSent")
+  blocking          Block[]        @relation("blocker")
+  blockedBy         Block[]        @relation("blocked")
 }
 
 model Game {
@@ -351,6 +353,19 @@ model LoginThrottle {
   key         String   @id
   failures    Int      @default(0)
   windowStart DateTime @default(now())
+}
+
+/// Bloqueio (vale nos dois sentidos para interagir e ver o conteúdo; só quem bloqueou pode desfazer).
+model Block {
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  blocker   User     @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  /// Quem me bloqueou (a PK começa por blockerId).
+  @@index([blockedId])
 }
 
 enum NotificationType {

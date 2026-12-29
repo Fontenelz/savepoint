@@ -269,6 +269,8 @@ export interface Profile {
   user: UserSummary & { bio: string | null; createdAt: string; steam: ProfileSteam | null };
   isMe: boolean;
   viewerFollows: boolean;
+  /** Quem vê bloqueou esta pessoa. */
+  viewerBlocks: boolean;
   counts: ProfileCounts;
   favorites: GameSummary[];
   statusCounts: Record<PlayStatus, number>;

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import type { FeedCheckpoint, FeedItem, FeedPage, FeedTab } from '@savepoint/shared';
 import type { Prisma } from '@prisma/client';
 import { checkpointSelect, hasReview, reviewSelect, toCheckpointView, toReviewViews } from '../core/mappers';
+import { BlocksService } from '../core/blocks.service';
 import { PrismaService } from '../core/prisma.service';
 
 const PAGE_SIZE = 20;
@@ -31,14 +32,20 @@ function after<F extends string>(field: F, c: Cursor | null) {
  */
 @Injectable()
 export class FeedService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly blocks: BlocksService,
+  ) {}
 
   async page(tab: FeedTab, viewerId: string | undefined, rawCursor?: string): Promise<FeedPage> {
     if (tab === 'following' && !viewerId) return { items: [], nextCursor: null };
     const cursor = parseCursor(rawCursor);
     const authors: Prisma.UserWhereInput | undefined =
       tab === 'following' ? { followers: { some: { followerId: viewerId } } } : undefined;
-    const notMe = tab === 'for-you' && viewerId ? { userId: { not: viewerId } } : {};
+    // Fora: a própria pessoa (em "Para você") e quem tem bloqueio com ela, nos dois sentidos.
+    const hidden = await this.blocks.hiddenFor(viewerId);
+    const out = [...hidden, ...(tab === 'for-you' && viewerId ? [viewerId] : [])];
+    const notMe = out.length ? { userId: { notIn: out } } : {};
 
     // Busca PAGE_SIZE + 1 de cada fonte depois do cursor; a junção ordenada dá a página certa.
     const [reviewRows, checkpointRows] = await Promise.all([

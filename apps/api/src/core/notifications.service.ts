@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { NotificationType as DbType, Prisma } from '@prisma/client';
 import type { NotificationItem, NotificationTarget } from '@savepoint/shared';
+import { blockBetween } from './blocks.service';
 import { userSummarySelect } from './mappers';
 import { PrismaService } from './prisma.service';
 
@@ -22,7 +23,7 @@ type Target = { saveId?: string; logId?: string; commentId?: string };
 
 /**
  * Notificações: curtidas e respostas em reviews e checkpoints, e novos seguidores.
- * - Ninguém é notificado das próprias ações.
+ * - Ninguém é notificado das próprias ações, nem das de quem tem bloqueio com ele.
  * - Repetir a ação (curtir de novo) não duplica: o aviso antigo é trocado pelo novo.
  * - Desfazer a ação (descurtir, apagar a resposta, deixar de seguir) apaga o aviso.
  */
@@ -32,6 +33,7 @@ export class NotificationsService {
 
   async notify(type: DbType, actorId: string, userId: string, target: Target = {}, excerpt?: string) {
     if (actorId === userId) return;
+    if (await this.prisma.block.count({ where: blockBetween(actorId, userId) })) return;
     await this.prisma.$transaction([
       // Respostas são eventos diferentes (cada uma tem o seu aviso); o resto é um por pessoa e alvo.
       ...(target.commentId ? [] : [this.prisma.notification.deleteMany({ where: this.key(type, actorId, userId, target) })]),
@@ -61,7 +63,18 @@ export class NotificationsService {
     target: Target & { commentId: string },
     excerpt: string,
   ) {
-    const to = [...new Set(participantIds)].filter((id) => id !== actorId && id !== ownerId);
+    let to = [...new Set(participantIds)].filter((id) => id !== actorId && id !== ownerId);
+    if (!to.length) return;
+    // Sem aviso entre quem tem bloqueio (em qualquer sentido) com quem respondeu.
+    const blocked = new Set(
+      (
+        await this.prisma.block.findMany({
+          where: { OR: [{ blockerId: actorId, blockedId: { in: to } }, { blockedId: actorId, blockerId: { in: to } }] },
+          select: { blockerId: true, blockedId: true },
+        })
+      ).map((b) => (b.blockerId === actorId ? b.blockedId : b.blockerId)),
+    );
+    to = to.filter((id) => !blocked.has(id));
     if (!to.length) return;
     await this.prisma.notification.createMany({
       data: to.map((userId) => ({

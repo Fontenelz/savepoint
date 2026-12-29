@@ -38,6 +38,7 @@ import {
 import { NotificationsService } from '../core/notifications.service';
 import { PrismaService } from '../core/prisma.service';
 import { RateLimitService } from '../core/rate-limit.service';
+import { BlocksService } from '../core/blocks.service';
 
 /** Tem horas jogadas (ex.: importado da Steam sem status). */
 const HAS_HOURS = { hoursPlayed: { gt: 0 } } satisfies Prisma.UserGameWhereInput;
@@ -52,6 +53,7 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
     private readonly limits: RateLimitService,
+    private readonly blocks: BlocksService,
   ) {}
 
   private async findId(username: string) {
@@ -140,6 +142,11 @@ export class UsersService {
         .slice(0, 6);
     };
 
+    // Quem vê bloqueou esta pessoa (o perfil troca o Seguir por Desbloquear).
+    const viewerBlocks =
+      viewerId && viewerId !== user.id
+        ? (await this.prisma.block.count({ where: { blockerId: viewerId, blockedId: user.id } })) > 0
+        : false;
     const { steamId, steamName, ...summary } = user;
     return {
       user: {
@@ -150,6 +157,7 @@ export class UsersService {
       },
       isMe: viewerId === user.id,
       viewerFollows: Boolean(follows),
+      viewerBlocks,
       counts: {
         // Jogos importados só com horas (sem status) também contam como jogados.
         played: played.length,
@@ -309,9 +317,23 @@ export class UsersService {
     return paged(items, total, page, pageSize);
   }
 
+  /** Bloquear ou desbloquear alguém (bloquear desfaz os follows e apaga os avisos entre os dois). */
+  async setBlock(viewerId: string, username: string, block: boolean) {
+    const targetId = await this.findId(username);
+    if (targetId === viewerId) throw new BadRequestException('Você não pode bloquear a si mesmo');
+    if (block) await this.blocks.block(viewerId, targetId);
+    else await this.blocks.unblock(viewerId, targetId);
+    return { blocked: block };
+  }
+
+  blockedList(viewerId: string) {
+    return this.blocks.list(viewerId);
+  }
+
   async follow(viewerId: string, username: string, follow: boolean) {
     const targetId = await this.findId(username);
     if (targetId === viewerId) throw new BadRequestException('Você não pode seguir a si mesmo');
+    if (follow) await this.blocks.assertCanInteract(viewerId, targetId);
     await this.limits.hit('follow', viewerId);
     const key = { followerId: viewerId, followingId: targetId };
     if (follow) {
@@ -359,6 +381,10 @@ export class UsersService {
       SELECT u."id" FROM "User" u
       WHERE u."id" <> ${viewerId}
         AND NOT EXISTS (SELECT 1 FROM "Follow" f WHERE f."followerId" = ${viewerId} AND f."followingId" = u."id")
+        AND NOT EXISTS (
+          SELECT 1 FROM "Block" b
+          WHERE (b."blockerId" = ${viewerId} AND b."blockedId" = u."id") OR (b."blockedId" = ${viewerId} AND b."blockerId" = u."id")
+        )
       ORDER BY (SELECT COUNT(*) FROM "LogEntry" l WHERE l."userId" = u."id") DESC
       LIMIT 6
     `;
