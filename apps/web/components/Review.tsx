@@ -22,7 +22,9 @@ export function Review({
   /** Quem está logado (só o resumo público): curtir/responder e foto na caixa de resposta. */
   viewer: UserSummary | null;
 }) {
-  const canLike = Boolean(viewer);
+  const canReply = Boolean(viewer);
+  // A própria review não se curte: o botão vira só o contador.
+  const canLike = canReply && viewer!.id !== log.user.id;
   return (
     <ClickCard href={reviewPath(log)}>
     <article className={`review ${showGame ? '' : 'no-cover'}`}>
@@ -56,7 +58,7 @@ export function Review({
           ) : (
             <p className="review-body">{log.review}</p>
           ))}
-        <ReviewThread logId={log.id} initialCount={log.commentCount} canReply={canLike} viewer={viewer} replyTo={log.user.username}>
+        <ReviewThread logId={log.id} initialCount={log.commentCount} canReply={canReply} viewer={viewer} replyTo={log.user.username}>
           <LikeButton logId={log.id} initialLiked={log.viewerLiked} initialCount={log.likeCount} enabled={canLike} />
           <ShareButton path={reviewPath(log)} compact />
           <span className="foot-meta">

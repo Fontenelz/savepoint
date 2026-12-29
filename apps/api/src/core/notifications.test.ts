@@ -57,9 +57,8 @@ describe('notificações', () => {
   });
 
   it('ninguém é avisado das próprias ações', async () => {
-    await saves.toggleLike(owner.id, saveId);
     await saves.addComment(owner.id, saveId, 'Eu mesma');
-    await logs.toggleLike(owner.id, logId);
+    await logs.addComment(owner.id, logId, 'Eu de novo');
     expect(await prisma.notification.count()).toBe(0);
   });
 

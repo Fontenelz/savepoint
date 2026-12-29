@@ -12,6 +12,7 @@ import { ReviewThread } from './ReviewThread';
 export function CheckpointCard({ cp, viewer }: { cp: FeedCheckpoint; viewer: UserSummary | null }) {
   const status = cp.save.status;
   const canInteract = Boolean(viewer);
+  const canLike = canInteract && viewer!.id !== cp.user.id;
   return (
     <ClickCard href={checkpointPath(cp)}>
     <article className="review">
@@ -55,7 +56,7 @@ export function CheckpointCard({ cp, viewer }: { cp: FeedCheckpoint; viewer: Use
           viewer={viewer}
           replyTo={cp.user.username}
         >
-          <LikeButton logId={cp.id} initialLiked={cp.viewerLiked} initialCount={cp.likeCount} enabled={canInteract} target="checkpoint" />
+          <LikeButton logId={cp.id} initialLiked={cp.viewerLiked} initialCount={cp.likeCount} enabled={canLike} target="checkpoint" />
           <span className="foot-meta">
             <Link href={checkpointPath(cp)} title="Link deste checkpoint">
               {shortDate(cp.playedOn)}

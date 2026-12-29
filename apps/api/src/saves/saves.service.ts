@@ -5,6 +5,7 @@ import { isClosed, JourneyService, todayDate } from '../core/journey.service';
 import { reviewSelect, toReviewViews, userSummarySelect } from '../core/mappers';
 import { NotificationsService } from '../core/notifications.service';
 import { PrismaService } from '../core/prisma.service';
+import { RateLimitService } from '../core/rate-limit.service';
 import { StatsService } from '../core/stats.service';
 
 type ReviewInput = z.output<typeof saveReviewSchema>;
@@ -16,6 +17,7 @@ export class SavesService {
     private readonly stats: StatsService,
     private readonly journey: JourneyService,
     private readonly notifications: NotificationsService,
+    private readonly limits: RateLimitService,
   ) {}
 
   /** Rejogar: só com o save atual fechado. Abre o Save N+1 e a estante volta para "Jogando". */
@@ -67,6 +69,13 @@ export class SavesService {
           reviewedAt: review ? (save.reviewedAt ?? new Date()) : null,
         },
       });
+      // Sem texto, a review deixa de existir: curtidas, respostas e avisos dela vão junto (como apagar
+      // um post). Sem isto, ao publicar de novo, curtidas antigas voltariam e respostas ficariam fora de contexto.
+      if (!review) {
+        await tx.reviewLike.deleteMany({ where: { saveId } });
+        await tx.reviewComment.deleteMany({ where: { saveId } });
+        await tx.notification.deleteMany({ where: { saveId, type: { in: ['REVIEW_LIKE', 'REVIEW_COMMENT'] } } });
+      }
       const entry = await tx.userGame.findUnique({
         where: { userId_gameId: { userId, gameId: save.gameId } },
         select: { rating: true },
@@ -94,6 +103,8 @@ export class SavesService {
   async toggleLike(userId: string, saveId: string) {
     const save = await this.prisma.save.findFirst({ where: { id: saveId, review: { not: null } }, select: { id: true, userId: true } });
     if (!save) throw new NotFoundException('Review não encontrada');
+    if (save.userId === userId) throw new BadRequestException('Você não pode curtir a própria review.');
+    await this.limits.hit('like', userId);
 
     const key = { userId_saveId: { userId, saveId } };
     const existing = await this.prisma.reviewLike.findUnique({ where: key });
@@ -134,6 +145,7 @@ export class SavesService {
     const save = await this.prisma.save.findUnique({ where: { id: saveId }, select: { review: true, userId: true } });
     if (!save) throw new NotFoundException('Review não encontrada');
     if (!save.review) throw new ForbiddenException('Só é possível responder saves com review');
+    await this.limits.hit('comment', userId);
     const c = await this.prisma.reviewComment.create({
       data: { saveId, userId, body },
       select: { id: true, body: true, createdAt: true, user: { select: userSummarySelect } },

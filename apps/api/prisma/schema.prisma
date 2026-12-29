@@ -389,3 +389,12 @@ model Notification {
   @@index([userId, readAt])
   @@index([commentId])
 }
+
+/// Limite de frequência de ações (curtir, responder, seguir): contador por chave numa janela de tempo.
+/// Guardado no banco porque a API roda em várias instâncias serverless (memória não é compartilhada).
+model RateLimit {
+  /// "<ação>:<userId>"
+  key         String   @id
+  count       Int
+  windowStart DateTime
+}
