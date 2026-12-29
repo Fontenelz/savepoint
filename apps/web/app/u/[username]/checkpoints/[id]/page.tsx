@@ -134,7 +134,7 @@ export default async function CheckpointPage({ params }: Props) {
               logId={cp.id}
               initialLiked={cp.viewerLiked}
               initialCount={cp.likeCount}
-              enabled={canInteract}
+              enabled={canInteract && viewer!.id !== cp.user.id}
               target="checkpoint"
             />
             {cp.isPublic && (

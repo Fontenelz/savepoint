@@ -117,7 +117,7 @@ export default async function ReviewPage({ params }: Props) {
               logId={review.id}
               initialLiked={review.viewerLiked}
               initialCount={review.likeCount}
-              enabled={Boolean(viewer)}
+              enabled={Boolean(viewer) && viewer!.id !== review.user.id}
             />
             <ShareButton path={path} compact story={{ path: `${path}/story`, fileName: `savepoint-${review.game.slug}.png` }} />
           </ReviewThread>

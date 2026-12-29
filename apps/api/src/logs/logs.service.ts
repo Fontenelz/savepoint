@@ -1,10 +1,11 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { checkpointSchema, type CheckpointDetail, type CheckpointView, type ReviewComment } from '@savepoint/shared';
 import type { z } from 'zod';
 import { JourneyService } from '../core/journey.service';
 import { checkpointSelect, fromDateString, toCheckpointView, userSummarySelect, visibleCheckpoints } from '../core/mappers';
 import { NotificationsService } from '../core/notifications.service';
 import { PrismaService } from '../core/prisma.service';
+import { RateLimitService } from '../core/rate-limit.service';
 import { StatsService } from '../core/stats.service';
 
 type CheckpointInput = z.output<typeof checkpointSchema>;
@@ -17,6 +18,7 @@ export class LogsService {
     private readonly stats: StatsService,
     private readonly journey: JourneyService,
     private readonly notifications: NotificationsService,
+    private readonly limits: RateLimitService,
   ) {}
 
   /**
@@ -127,6 +129,8 @@ export class LogsService {
 
   async toggleLike(userId: string, logId: string) {
     const log = await this.visible(logId, userId);
+    if (log.userId === userId) throw new BadRequestException('Você não pode curtir o próprio checkpoint.');
+    await this.limits.hit('like', userId);
     const key = { userId_logId: { userId, logId } };
     const existing = await this.prisma.checkpointLike.findUnique({ where: key });
     if (existing) {
@@ -159,6 +163,7 @@ export class LogsService {
 
   async addComment(userId: string, logId: string, body: string): Promise<ReviewComment> {
     const log = await this.visible(logId, userId);
+    await this.limits.hit('comment', userId);
     const c = await this.prisma.checkpointComment.create({
       data: { logId, userId, body },
       select: { id: true, body: true, createdAt: true, user: { select: userSummarySelect } },

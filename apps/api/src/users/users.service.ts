@@ -36,6 +36,7 @@ import {
 } from '../core/mappers';
 import { NotificationsService } from '../core/notifications.service';
 import { PrismaService } from '../core/prisma.service';
+import { RateLimitService } from '../core/rate-limit.service';
 
 /** Tem horas jogadas (ex.: importado da Steam sem status). */
 const HAS_HOURS = { hoursPlayed: { gt: 0 } } satisfies Prisma.UserGameWhereInput;
@@ -49,6 +50,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly limits: RateLimitService,
   ) {}
 
   private async findId(username: string) {
@@ -274,6 +276,7 @@ export class UsersService {
   async follow(viewerId: string, username: string, follow: boolean) {
     const targetId = await this.findId(username);
     if (targetId === viewerId) throw new BadRequestException('Você não pode seguir a si mesmo');
+    await this.limits.hit('follow', viewerId);
     const key = { followerId: viewerId, followingId: targetId };
     if (follow) {
       // skipDuplicates: seguir de novo (ou dois cliques) não dá erro nem avisa duas vezes.
