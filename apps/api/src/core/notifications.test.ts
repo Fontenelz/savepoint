@@ -41,6 +41,14 @@ describe('notificações', () => {
     expect(await list()).toHaveLength(0);
   });
 
+  it('review apagada some da lista (o link daria 404)', async () => {
+    await saves.toggleLike(fan.id, saveId);
+    await saves.review(owner.id, saveId, { rating: 9, review: '', spoiler: false, liked: false, official: true });
+    expect(await list()).toHaveLength(0);
+    expect(await count()).toBe(0);
+    expect((await auth.me(owner.id)).unreadNotifications).toBe(0);
+  });
+
   it('curtir de novo não duplica', async () => {
     await saves.toggleLike(fan.id, saveId);
     await saves.toggleLike(fan.id, saveId);

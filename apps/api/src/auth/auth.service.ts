@@ -10,6 +10,7 @@ import { JwtService } from '@nestjs/jwt';
 import { FINISHED_STATUSES, type AuthResponse, type GoogleAuthResponse, type LoginInput, type RegisterInput, type Viewer } from '@savepoint/shared';
 import { compare, hash } from 'bcryptjs';
 import { applyAccountProfile } from '../core/account-profile';
+import { unreadWhere } from '../core/notifications.service';
 import { PrismaService } from '../core/prisma.service';
 import { GoogleAuthService } from './google.service';
 
@@ -124,7 +125,7 @@ export class AuthService {
             following: true,
             followers: true,
             library: { where: { status: { in: FINISHED_STATUSES } } },
-            notifications: { where: { readAt: null } },
+            notifications: { where: unreadWhere },
           },
         },
       },

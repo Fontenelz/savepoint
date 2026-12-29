@@ -10,6 +10,12 @@ const SCAN = 200;
 const LIMIT = 40;
 const EXCERPT = 140;
 
+/** Não lidas que aparecem na lista (sem avisos de review que perdeu o texto). Usado também no /auth/me. */
+export const unreadWhere: Prisma.NotificationWhereInput = {
+  readAt: null,
+  OR: [{ saveId: null }, { save: { review: { not: null } } }],
+};
+
 type Target = { saveId?: string; logId?: string; commentId?: string };
 
 /**
@@ -65,13 +71,15 @@ export class NotificationsService {
         saveId: true,
         logId: true,
         actor: { select: userSummarySelect },
-        save: { select: { user: { select: { username: true } }, game: { select: { slug: true, title: true } } } },
+        save: { select: { review: true, user: { select: { username: true } }, game: { select: { slug: true, title: true } } } },
         log: { select: { user: { select: { username: true } }, game: { select: { slug: true, title: true } } } },
       },
     });
 
     const groups = new Map<string, NotificationItem>();
     for (const r of rows) {
+      // Review apagada (texto removido): a página dela não existe mais, então o aviso some da lista.
+      if (r.save && !r.save.review) continue;
       const target: NotificationTarget | null = r.save
         ? { kind: 'review', saveId: r.saveId!, owner: r.save.user.username, game: r.save.game }
         : r.log
@@ -107,7 +115,7 @@ export class NotificationsService {
   }
 
   unreadCount(userId: string) {
-    return this.prisma.notification.count({ where: { userId, readAt: null } });
+    return this.prisma.notification.count({ where: { userId, ...unreadWhere } });
   }
 
   async markAllRead(userId: string) {
