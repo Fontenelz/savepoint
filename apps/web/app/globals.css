@@ -13,7 +13,7 @@
   --text: #e8e9ef;
   --text-2: #b7bbc9;
   --muted: #868ca0;
-  --faint: #5b6174;
+  --faint: #7e8499; /* o mais apagado que ainda passa de 4,5:1 (WCAG AA) sobre --bg e --surface */
 
   --accent: #c6ff3d; /* verde "power-up" */
   --accent-ink: #12160a;
@@ -66,6 +66,36 @@ body {
 
 main {
   flex: 1;
+}
+
+/* Recebe o foco pelo "Pular para o conteúdo"; não é um controle, dispensa o contorno */
+main:focus {
+  outline: none;
+}
+
+/* Primeiro item da página: só aparece quando recebe foco pelo teclado */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: var(--gutter);
+  z-index: 110;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* Link no meio de uma frase: sublinhado, para não depender só da cor */
+.text-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 a {
@@ -228,7 +258,8 @@ p {
 
 .header-search input:focus {
   width: 260px;
-  border-color: var(--line-2);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
   outline: none;
 }
 
@@ -376,7 +407,8 @@ p {
 }
 
 .drawer-search input:focus {
-  border-color: var(--line-2);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
   outline: none;
 }
 
@@ -1433,12 +1465,12 @@ a.chip:hover {
     6px 0 14px rgb(0 0 0 / 0.55);
 }
 
-.list-card h3 {
+.list-card :is(h2, h3) {
   margin-top: 12px;
   font-size: 16px;
 }
 
-.list-card:hover h3 {
+.list-card:hover :is(h2, h3) {
   color: var(--accent);
 }
 
@@ -2654,6 +2686,8 @@ a.chip:hover {
 
 .auth-form .alt a {
   color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Botão claro, como pede a identidade do Google para "Continuar com Google" */
@@ -2924,6 +2958,11 @@ a.chip:hover {
 /* ==========================================================================
    Footer
    ========================================================================== */
+/* Enquanto há esqueleto na página o rodapé ocupa o lugar dele mas não aparece: senão ele salta quando o conteúdo chega */
+main:has(.skel) ~ .site-footer {
+  visibility: hidden;
+}
+
 .site-footer {
   margin-top: 80px;
   border-top: 1px solid var(--line);
@@ -4006,6 +4045,10 @@ a.chip:hover {
   line-height: 1.4;
   color: var(--text);
   outline: none;
+}
+
+.reply-box textarea:focus-visible {
+  box-shadow: 0 2px 0 var(--accent);
 }
 
 .reply-box.expanded textarea {

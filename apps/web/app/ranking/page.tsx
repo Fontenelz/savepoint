@@ -81,7 +81,8 @@ export default async function RankingPage() {
                     )}
                   </div>
                 </div>
-                <span className="ranking-score" aria-label={`Nota do ranking: ${percent.format(r.score * 100)}%`}>
+                <span className="ranking-score">
+                  <span className="sr-only">Nota do ranking: </span>
                   {percent.format(r.score * 100)}%
                 </span>
               </li>

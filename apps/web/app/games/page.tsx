@@ -44,7 +44,7 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
         <h1 className="page-title">{sp.q ? `Resultados para “${sp.q}”` : 'Catálogo'}</h1>
         <p>
           {data.total} {data.total === 1 ? 'jogo' : 'jogos'} · catálogo próprio, mantido pela comunidade.{' '}
-          <Link href="/games/new" style={{ color: 'var(--accent)' }}>
+          <Link href="/games/new" className="text-link">
             Não achou? Cadastre.
           </Link>
         </p>

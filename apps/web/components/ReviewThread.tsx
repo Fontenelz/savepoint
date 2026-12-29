@@ -116,7 +116,7 @@ export function ReviewThread({
     />
   ) : (
     <p className="muted thread-empty">
-      <Link href="/login" style={{ color: 'var(--accent)' }}>
+      <Link href="/login" className="text-link">
         Entre
       </Link>{' '}
       para responder.
