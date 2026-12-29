@@ -20,6 +20,9 @@ import {
   type SaveReviewInput,
   type ViewerSave,
   type UserGameState,
+  type ReportReason,
+  type ReportStatus,
+  type ReportTarget,
 } from '@savepoint/shared';
 import { checkBotId } from 'botid/server';
 import { revalidatePath, updateTag } from 'next/cache';
@@ -213,6 +216,16 @@ export async function blockAction(username: string, block: boolean) {
   revalidatePath(`/u/${username}`, 'layout');
   revalidatePath('/settings/blocks');
   revalidatePath('/feed');
+  return res;
+}
+
+export async function reportAction(input: { targetType: ReportTarget; targetId: string; reason: ReportReason; details: string | null }) {
+  return run(() => api('/reports', { method: 'POST', json: input }));
+}
+
+export async function setReportStatusAction(id: string, status: ReportStatus) {
+  const res = await run(() => api(`/admin/reports/${encodeURIComponent(id)}`, { method: 'PATCH', json: { status } }));
+  revalidatePath('/admin/denuncias');
   return res;
 }
 

@@ -6129,3 +6129,240 @@ html:has(.sheet[open]) {
 .block-confirm {
   max-width: none;
 }
+
+/* ==========================================================================
+   Denunciar: diálogo, botões e moderação (/admin/denuncias)
+   ========================================================================== */
+.report-btn,
+.thread-report {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.report-btn {
+  padding: 6px;
+  margin-left: auto;
+}
+
+.thread-report {
+  margin-left: auto;
+  padding: 2px;
+}
+
+.thread-report + .thread-delete {
+  margin-left: 0;
+}
+
+.report-btn:hover,
+.thread-report:hover {
+  color: var(--st-dropped);
+}
+
+.report-dialog {
+  width: min(440px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+}
+
+.report-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.report-head strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+
+.report-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.report-close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.report-form,
+.report-done {
+  display: grid;
+  gap: 14px;
+  padding: 14px 18px 18px;
+}
+
+.report-done p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.report-done .btn {
+  justify-self: end;
+}
+
+.report-form fieldset {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.report-form legend {
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.report-reason {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.report-reason:hover {
+  background: var(--surface-2);
+}
+
+.report-reason.on {
+  border-color: var(--st-dropped);
+  background: color-mix(in srgb, var(--st-dropped) 8%, transparent);
+}
+
+.report-reason input {
+  accent-color: var(--st-dropped);
+}
+
+.report-details {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.report-details textarea {
+  resize: vertical;
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-danger:disabled {
+  filter: grayscale(0.6);
+  opacity: 0.5;
+}
+
+.admin-reports {
+  max-width: 780px;
+}
+
+.report-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.report-item {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.report-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.report-tag,
+.report-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.report-count {
+  background: color-mix(in srgb, var(--st-dropped) 18%, transparent);
+  color: var(--st-dropped);
+}
+
+.report-people {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.report-people a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.report-excerpt {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--line-2);
+  background: var(--bg-2);
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.report-note {
+  margin: 0;
+  font-size: 13px;
+}
+
+.report-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report-dialog:focus {
+  outline: none;
+}
+
+.admin-reports .feed-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

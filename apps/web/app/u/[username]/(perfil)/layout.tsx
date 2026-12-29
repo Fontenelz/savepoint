@@ -30,7 +30,7 @@ export default async function ProfileLayout({
                 Editar perfil
               </Link>
             ) : viewer ? (
-              <ProfileActions username={user.username} following={profile.viewerFollows} blocked={profile.viewerBlocks} />
+              <ProfileActions userId={user.id} username={user.username} following={profile.viewerFollows} blocked={profile.viewerBlocks} />
             ) : null}
           </h1>
           {user.bio && <p>{user.bio}</p>}

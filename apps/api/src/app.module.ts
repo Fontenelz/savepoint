@@ -9,6 +9,7 @@ import { LibraryModule } from './library/library.module';
 import { ListsModule } from './lists/lists.module';
 import { LogsModule } from './logs/logs.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { ReportsModule } from './reports/reports.module';
 import { SavesModule } from './saves/saves.module';
 import { SteamModule } from './steam/steam.module';
 import { UsersModule } from './users/users.module';
@@ -34,6 +35,7 @@ class HealthController {
     ListsModule,
     UsersModule,
     NotificationsModule,
+    ReportsModule,
     CatalogModule,
     SteamModule,
   ],

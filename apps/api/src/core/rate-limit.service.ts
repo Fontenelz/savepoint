@@ -6,6 +6,7 @@ export const LIMITS = {
   like: { max: 120, windowMs: 10 * 60 * 1000 },
   comment: { max: 20, windowMs: 10 * 60 * 1000 },
   follow: { max: 60, windowMs: 10 * 60 * 1000 },
+  report: { max: 10, windowMs: 10 * 60 * 1000 },
 } as const;
 
 export type LimitedAction = keyof typeof LIMITS;

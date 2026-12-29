@@ -34,6 +34,7 @@ import {
   Trash,
   Trophy,
   User,
+  Warning,
   X,
 } from '@phosphor-icons/react/ssr';
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
@@ -78,6 +79,7 @@ const ICONS = {
   back: CaretLeft,
   lock: Lock,
   calendar: CalendarBlank,
+  warning: Warning,
 } satisfies Record<string, PhosphorIcon>;
 
 export type IconName = keyof typeof ICONS;

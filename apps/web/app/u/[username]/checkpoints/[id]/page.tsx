@@ -9,6 +9,7 @@ import { GameCover } from '@/components/GameCover';
 import { Icon, STATUS_COLOR, STATUS_ICON } from '@/components/Icon';
 import { LikeButton } from '@/components/LikeButton';
 import { ReviewThread } from '@/components/ReviewThread';
+import { ReportButton } from '@/components/ReportDialog';
 import { ShareButton } from '@/components/ShareButton';
 import { apiOrNotFound } from '@/lib/api';
 import { checkpointPath, relativeTime, reviewPath, shortDate } from '@/lib/format';
@@ -139,6 +140,9 @@ export default async function CheckpointPage({ params }: Props) {
             />
             {cp.isPublic && (
               <ShareButton path={checkpointPath(cp)} compact />
+            )}
+            {viewer && viewer.id !== cp.user.id && (
+              <ReportButton targetType="CHECKPOINT" targetId={cp.id} owner={cp.user.username} />
             )}
           </ReviewThread>
         </div>

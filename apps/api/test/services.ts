@@ -12,6 +12,7 @@ import { LogsService } from '../src/logs/logs.service';
 import { LibraryService } from '../src/library/library.service';
 import { ListsService } from '../src/lists/lists.service';
 import { SavesService } from '../src/saves/saves.service';
+import { ReportsService } from '../src/reports/reports.service';
 import { prisma } from './db';
 
 /** Os serviços montados à mão (sem o container do Nest), todos sobre o banco de testes. */
@@ -28,3 +29,4 @@ export const users = new UsersService(prisma, notifications, limits, blocks);
 export const feed = new FeedService(prisma, blocks);
 export const lists = new ListsService(prisma);
 export const auth = new AuthService(prisma, new JwtService({ secret: 'test-secret' }), {} as GoogleAuthService);
+export const reports = new ReportsService(prisma, limits);
