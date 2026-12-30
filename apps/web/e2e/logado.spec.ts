@@ -53,3 +53,24 @@ test('sino leva às notificações', async ({ page }) => {
   // Na própria página o contador some.
   await expect(page.locator('.notif-badge')).toHaveCount(0);
 });
+
+/** Move a 1ª capa para a direita, confere depois de recarregar e desfaz (o banco volta ao que era). */
+test('Top 4: reordenar fica salvo', async ({ page }) => {
+  await page.goto('/u/demo');
+  const covers = page.locator('.fav-item .poster');
+  const order = () => covers.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
+  await expect(covers.nth(1)).toBeVisible();
+  const before = await order();
+  const swapped = [before[1], before[0], ...before.slice(2)];
+
+  const moveFirst = async (expected: (string | null)[]) => {
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
+    await page.locator('.fav-item').first().getByRole('button', { name: /para a direita/ }).click();
+    await expect.poll(order).toEqual(expected);
+    await expect(page.locator('.favorites')).toHaveAttribute('aria-busy', 'false');
+    await page.reload();
+    await expect.poll(order).toEqual(expected);
+  };
+  await moveFirst(swapped);
+  await moveFirst(before);
+});

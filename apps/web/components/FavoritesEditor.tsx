@@ -1,6 +1,7 @@
 'use client';
 
 import { MAX_FAVORITES, type GameSummary } from '@savepoint/shared';
+import { MotionConfig, motion } from 'motion/react';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { searchGamesAction, setFavoritesAction } from '@/app/actions';
 import { Poster } from './bits';
@@ -66,39 +67,48 @@ export function FavoritesEditor({ initial, username }: { initial: GameSummary[];
       </div>
 
       <div className={`favorites ${editing ? 'is-editing' : ''}`} aria-busy={pending}>
-        {games.map((g, i) => (
-          <div key={g.id} className="fav-item">
-            <Poster game={g} tip={!editing} />
-            {editing && (
-              <div className="fav-tools">
-                <button type="button" className="fav-swap" onClick={() => setSlot(i)}>
-                  <Icon name="replay" size={16} />
-                  Trocar
-                </button>
-                <div className="fav-tools-row">
-                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Mover ${g.title} para a esquerda`}>
-                    <Icon name="up" size={14} className="rot-left" />
+        <MotionConfig reducedMotion="user">
+          {games.map((g, i) => (
+            // layoutDependency: desliza só quando a ordem muda, não a cada renderização.
+            <motion.div
+              key={g.id}
+              className="fav-item"
+              layout="position"
+              layoutDependency={games}
+              transition={{ type: 'spring', visualDuration: 0.3, bounce: 0.2 }}
+            >
+              <Poster game={g} tip={!editing} />
+              {editing && (
+                <div className="fav-tools">
+                  <button type="button" className="fav-swap" onClick={() => setSlot(i)}>
+                    <Icon name="replay" size={16} />
+                    Trocar
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => save(games.filter((x) => x.id !== g.id))}
-                    aria-label={`Remover ${g.title} do Top 4`}
-                  >
-                    <Icon name="x" size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => move(i, 1)}
-                    disabled={i === games.length - 1}
-                    aria-label={`Mover ${g.title} para a direita`}
-                  >
-                    <Icon name="up" size={14} className="rot-right" />
-                  </button>
+                  <div className="fav-tools-row">
+                    <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Mover ${g.title} para a esquerda`}>
+                      <Icon name="up" size={14} className="rot-left" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => save(games.filter((x) => x.id !== g.id))}
+                      aria-label={`Remover ${g.title} do Top 4`}
+                    >
+                      <Icon name="x" size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => move(i, 1)}
+                      disabled={i === games.length - 1}
+                      aria-label={`Mover ${g.title} para a direita`}
+                    >
+                      <Icon name="up" size={14} className="rot-right" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        ))}
+              )}
+            </motion.div>
+          ))}
+        </MotionConfig>
         {Array.from({ length: empty }, (_, i) => (
           <button key={i} type="button" className="fav-slot fav-add" onClick={() => setSlot(games.length)}>
             <Icon name="plus" size={20} />
