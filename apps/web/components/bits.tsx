@@ -9,6 +9,7 @@ import {
 } from '@savepoint/shared';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
+import { GameLink, LinkCover } from './CoverMorph';
 import { GameCover } from './GameCover';
 import { Icon, STATUS_COLOR, STATUS_ICON } from './Icon';
 
@@ -74,7 +75,7 @@ export function Poster({
 }) {
   return (
     <div>
-      <Link href={`/games/${game.slug}`} className="poster" aria-label={game.title}>
+      <GameLink game={game} className="poster" aria-label={game.title}>
         {tip && (
           <span className="poster-tip" aria-hidden>
             {game.title}
@@ -91,8 +92,8 @@ export function Poster({
             <Icon name="list" size={11} />
           </span>
         )}
-        <GameCover game={game} />
-      </Link>
+        <LinkCover game={game} />
+      </GameLink>
       {children && <div className="poster-meta">{children}</div>}
     </div>
   );

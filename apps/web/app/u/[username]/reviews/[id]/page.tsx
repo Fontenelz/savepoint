@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { BackBar } from '@/components/BackBar';
 import { Avatar, Stars } from '@/components/bits';
-import { GameCover } from '@/components/GameCover';
+import { GameLink, LinkCover } from '@/components/CoverMorph';
 import { Icon, STATUS_COLOR, STATUS_ICON } from '@/components/Icon';
 import { LikeButton } from '@/components/LikeButton';
 import { ReviewThread } from '@/components/ReviewThread';
@@ -95,8 +95,8 @@ export default async function ReviewPage({ params }: Props) {
           ))}
 
         {/* O jogo como "cartão anexado", como uma prévia de link no X */}
-        <Link href={`/games/${review.game.slug}`} className="post-game">
-          <GameCover game={review.game} />
+        <GameLink game={review.game} className="post-game">
+          <LinkCover game={review.game} />
           <span>
             <strong>{review.game.title}</strong>
             <span className="muted">{[review.game.releaseYear, review.game.developer].filter(Boolean).join(' · ')}</span>
@@ -104,7 +104,7 @@ export default async function ReviewPage({ params }: Props) {
               Save {review.save.number} · {PLAY_STATUS_LABEL[status]}
             </span>
           </span>
-        </Link>
+        </GameLink>
 
         <p className="post-meta muted">
           <time dateTime={review.save.endedAt ?? review.createdAt}>{shortDate(review.save.endedAt ?? review.createdAt)}</time>

@@ -1,13 +1,17 @@
+import { PendingCover } from '@/components/CoverMorph';
 import { Skel, SkelPostList } from '@/components/Skeleton';
 
 /** Página do jogo carregando: fundo, capa, título, painel e reviews em esqueleto. */
 export default function Loading() {
   return (
     <>
-      <div className="backdrop" aria-hidden />
+      {/* has-art: a maioria dos jogos tem banner, e assim a capa já fica na posição final. */}
+      <div className="backdrop has-art" aria-hidden />
       <div className="shell game-layout" role="status" aria-label="Carregando">
         <div className="game-cover">
-          <Skel h="auto" r="var(--radius-lg)" style={{ aspectRatio: '3 / 4' }} />
+          <div className="game-cover-art">
+            <PendingCover />
+          </div>
         </div>
         <div className="game-main">
           <div className="skel-stack">

@@ -12,6 +12,7 @@ import {
 } from 'motion/react';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { CoverTarget } from './CoverMorph';
 import { GameCover } from './GameCover';
 import { Icon } from './Icon';
 
@@ -57,22 +58,24 @@ export function CoverCard({ game, back }: { game: CoverGame; back: CardBack }) {
   return (
     <MotionConfig reducedMotion="user">
       <LayoutGroup id={id}>
-        <div className="cover-card-slot">
-          {!open && (
-            <motion.button
-              ref={trigger}
-              type="button"
-              layoutId={id}
-              transition={spring}
-              className="cover-card-trigger"
-              onClick={() => setOpen(true)}
-              aria-label={`Ver a carta de ${game.title}`}
-              aria-haspopup="dialog"
-            >
-              <GameCover game={game} />
-            </motion.button>
-          )}
-        </div>
+        <CoverTarget slug={game.slug}>
+          <div className="cover-card-slot">
+            {!open && (
+              <motion.button
+                ref={trigger}
+                type="button"
+                layoutId={id}
+                transition={spring}
+                className="cover-card-trigger"
+                onClick={() => setOpen(true)}
+                aria-label={`Ver a carta de ${game.title}`}
+                aria-haspopup="dialog"
+              >
+                <GameCover game={game} eager />
+              </motion.button>
+            )}
+          </div>
+        </CoverTarget>
         {mounted &&
           createPortal(
             <AnimatePresence>{open && <CardModal key="modal" id={id} game={game} back={back} onClose={close} />}</AnimatePresence>,
