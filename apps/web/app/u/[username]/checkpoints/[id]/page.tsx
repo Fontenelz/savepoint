@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { BackBar } from '@/components/BackBar';
 import { Avatar, SectionHead, Stars } from '@/components/bits';
-import { GameCover } from '@/components/GameCover';
+import { GameLink, LinkCover } from '@/components/CoverMorph';
 import { Icon, STATUS_COLOR, STATUS_ICON } from '@/components/Icon';
 import { LikeButton } from '@/components/LikeButton';
 import { ReviewThread } from '@/components/ReviewThread';
@@ -102,8 +102,8 @@ export default async function CheckpointPage({ params }: Props) {
         )}
 
         {/* O jogo como "cartão anexado", como uma prévia de link no X */}
-        <Link href={`/games/${cp.game.slug}`} className="post-game">
-          <GameCover game={cp.game} />
+        <GameLink game={cp.game} className="post-game">
+          <LinkCover game={cp.game} />
           <span>
             <strong>{cp.game.title}</strong>
             <span className="muted">
@@ -113,7 +113,7 @@ export default async function CheckpointPage({ params }: Props) {
               Save {cp.save.number} · {PLAY_STATUS_LABEL[status]}
             </span>
           </span>
-        </Link>
+        </GameLink>
 
         <p className="post-meta muted">
           <time dateTime={cp.playedOn}>{shortDate(cp.playedOn)}</time>

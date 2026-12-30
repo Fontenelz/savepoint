@@ -1,6 +1,6 @@
 import { formatHours, type QueueData, type QueueItem } from '@savepoint/shared';
 import Link from 'next/link';
-import { GameCover } from './GameCover';
+import { GameLink, LinkCover } from './CoverMorph';
 import { Icon } from './Icon';
 import { Slider } from './Slider';
 
@@ -23,9 +23,9 @@ function QueueCard({ item }: { item: QueueItem }) {
   const pct = playing && game.avgHours && hours != null ? Math.min(100, Math.round((hours / game.avgHours) * 100)) : null;
 
   return (
-    <Link href={`/games/${game.slug}`} className={`queue-card ${playing ? 'is-playing' : 'is-backlog'}`}>
+    <GameLink game={game} className={`queue-card ${playing ? 'is-playing' : 'is-backlog'}`}>
       <div className="queue-cover">
-        <GameCover game={game} />
+        <LinkCover game={game} />
         <span className="queue-badge">
           <Icon name={playing ? 'play' : 'bookmark'} size={11} fill={playing} />
           {playing ? 'Jogando' : 'Quero jogar'}
@@ -57,7 +57,7 @@ function QueueCard({ item }: { item: QueueItem }) {
           </span>
         )}
       </div>
-    </Link>
+    </GameLink>
   );
 }
 

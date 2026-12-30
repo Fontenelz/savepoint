@@ -41,7 +41,16 @@ function hash(s: string) {
  * Capa do jogo. Sem imagem, gera uma "box art" determinística a partir do slug —
  * o catálogo fica bonito sem depender de imagens de terceiros.
  */
-export function GameCover({ game, className = '' }: { game: CoverGame; className?: string }) {
+export function GameCover({
+  game,
+  className = '',
+  eager = false,
+}: {
+  game: CoverGame;
+  className?: string;
+  /** Carrega já, sem esperar entrar na tela (capa principal da página). */
+  eager?: boolean;
+}) {
   if (game.coverUrl) {
     // Se a imagem falhar, cai na capa gerada.
     return (
@@ -49,7 +58,7 @@ export function GameCover({ game, className = '' }: { game: CoverGame; className
         wrapClassName={`cover ${className}`}
         src={game.coverUrl}
         alt={game.title}
-        loading="lazy"
+        loading={eager ? 'eager' : 'lazy'}
         fallback={<GameCover game={{ ...game, coverUrl: null }} className={className} />}
       />
     );

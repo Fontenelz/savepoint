@@ -1,7 +1,7 @@
 import type { CheckpointView, Paginated } from '@savepoint/shared';
 import Link from 'next/link';
 import { Empty, Pagination, Stars } from '@/components/bits';
-import { GameCover } from '@/components/GameCover';
+import { GameLink, LinkCover } from '@/components/CoverMorph';
 import { Icon } from '@/components/Icon';
 import { api } from '@/lib/api';
 import { checkpointPath, monthLabel } from '@/lib/format';
@@ -65,9 +65,9 @@ export default async function DiaryPage({
                 </td>
                 <td className="day">{Number(log.playedOn.slice(8, 10))}</td>
                 <td className="thumb">
-                  <Link href={`/games/${log.game.slug}`}>
-                    <GameCover game={log.game} />
-                  </Link>
+                  <GameLink game={log.game}>
+                    <LinkCover game={log.game} />
+                  </GameLink>
                 </td>
                 <td className="title">
                   <Link href={`/games/${log.game.slug}`}>{log.game.title}</Link>

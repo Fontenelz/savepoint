@@ -6491,3 +6491,22 @@ html:has(.sheet[open]) {
 .admin-reports .feed-tabs {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+
+/* ---------- Transição da capa: card → página do jogo (components/CoverMorph.tsx) ---------- */
+::view-transition {
+  /* A página nova já aceita cliques durante a animação. */
+  pointer-events: none;
+}
+
+::view-transition-group(.cover-morph) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

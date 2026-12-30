@@ -2,7 +2,7 @@ import { formatAvg } from '@savepoint/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Empty } from '@/components/bits';
-import { GameCover } from '@/components/GameCover';
+import { GameLink, LinkCover } from '@/components/CoverMorph';
 import { cachedRanking } from '@/lib/cached';
 import { plural } from '@/lib/format';
 import { publicPageMeta } from '@/lib/site';
@@ -62,9 +62,9 @@ export default async function RankingPage() {
             {items.map((r) => (
               <li key={r.game.id} className="ranking-row">
                 <span className="ranking-pos">{r.position}</span>
-                <Link href={`/games/${r.game.slug}`} className="ranking-cover" tabIndex={-1} aria-hidden>
-                  <GameCover game={r.game} />
-                </Link>
+                <GameLink game={r.game} className="ranking-cover" tabIndex={-1} aria-hidden>
+                  <LinkCover game={r.game} />
+                </GameLink>
                 <div className="ranking-info">
                   <Link href={`/games/${r.game.slug}`} className="ranking-title">
                     {r.game.title}
