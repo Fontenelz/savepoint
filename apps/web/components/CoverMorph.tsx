@@ -1,11 +1,12 @@
 'use client';
 
-import type { ListSummary } from '@savepoint/shared';
+import type { ListSummary, UserSummary } from '@savepoint/shared';
 import Link from 'next/link';
 import {
   ViewTransition,
   createContext,
   useContext,
+  useEffect,
   useId,
   useState,
   useSyncExternalStore,
@@ -20,15 +21,19 @@ type CoverGame = Parameters<typeof GameCover>[0]['game'];
 
 /**
  * Transição da capa: ao clicar num jogo, a capa do card voa até o lugar dela na página do jogo;
- * ao clicar numa lista, as capas do card se abrem na grade da página da lista.
+ * ao clicar numa lista, as capas do card se abrem na grade da página da lista; ao clicar numa
+ * pessoa, o avatar vai até o cabeçalho do perfil.
  *
  * O React liga duas capas pelo nome, que precisa ser único na tela — e o mesmo jogo pode aparecer
  * em vários carrosséis. Por isso só o card clicado recebe o nome, no momento do clique.
  * Sem suporte do navegador, a navegação continua normal, sem animação.
  */
 let clickedId: string | null = null;
-/** O que está abrindo por um `GameLink`/`ListLink`; qualquer outra forma de navegar o descarta. */
-let pending: { game?: CoverGame; list?: ListSummary } = {};
+/** Só o que o avatar precisa: o resto do usuário não vai para o navegador. */
+export type AvatarUser = Pick<UserSummary, 'username' | 'displayName' | 'avatarHue'> & { avatarUrl?: string | null };
+
+/** O que está abrindo por um `GameLink`/`ListLink`/`ProfileLink`; qualquer outra forma de navegar o descarta. */
+let pending: { game?: CoverGame; list?: ListSummary; user?: AvatarUser } = {};
 const listeners = new Set<() => void>();
 
 function setClicked(id: string, target: typeof pending) {
@@ -50,6 +55,7 @@ function subscribe(listener: () => void) {
 
 /** Prefixo do nome da transição: a mesma capa voa para lugares diferentes conforme o link. */
 const GAME = 'capa';
+const USER = 'avatar';
 const listPrefix = (listId: string) => `lista-${listId}`;
 
 const MorphPrefix = createContext<string | undefined>(undefined);
@@ -66,6 +72,14 @@ export function ListLink({ list, ...props }: LinkProps & { list: ListSummary }) 
   return <MorphLink {...props} href={`/lists/${list.id}`} prefix={listPrefix(list.id)} opening={{ list }} />;
 }
 
+/** Perfis cujo cabeçalho está na tela: clicar na mesma pessoa ali não tem para onde voar. */
+const shownProfiles = new Set<string>();
+
+/** Link para o perfil: o avatar (`MorphItem`) dentro dele voa ao clicar. */
+export function ProfileLink({ user, ...props }: LinkProps & { user: AvatarUser }) {
+  return <MorphLink {...props} href={`/u/${user.username}`} prefix={USER} opening={{ user }} />;
+}
+
 function MorphLink({
   prefix,
   opening,
@@ -79,7 +93,9 @@ function MorphLink({
     () => false,
   );
   return (
-    <Link {...props} onNavigate={() => setClicked(id, opening)}>
+    <Link {...props} onNavigate={() => {
+        if (!opening.user || !shownProfiles.has(opening.user.username)) setClicked(id, opening);
+      }}>
       <MorphPrefix value={active ? prefix : undefined}>{children}</MorphPrefix>
     </Link>
   );
@@ -87,10 +103,19 @@ function MorphLink({
 
 /** Capa dentro de um `GameLink` ou `ListLink`. */
 export function LinkCover({ game }: { game: CoverGame }) {
+  return (
+    <MorphItem slug={game.slug}>
+      <GameCover game={game} />
+    </MorphItem>
+  );
+}
+
+/** O que voa dentro de um link; `slug` é o do jogo ou o nome de usuário. */
+export function MorphItem({ slug, children }: { slug: string; children: ReactNode }) {
   const prefix = useContext(MorphPrefix);
   return (
-    <ViewTransition name={prefix && `${prefix}-${game.slug}`} share="cover-morph" default="none">
-      <GameCover game={game} />
+    <ViewTransition name={prefix && `${prefix}-${slug}`} share="cover-morph" default="none">
+      {children}
     </ViewTransition>
   );
 }
@@ -155,4 +180,23 @@ export function ListItem({
 export function usePendingList() {
   const [list] = useState(() => pending.list);
   return list;
+}
+
+/** Destino do voo do avatar: o cabeçalho do perfil. */
+export function AvatarTarget({ username, children }: { username: string; children: ReactNode }) {
+  useEffect(() => {
+    shownProfiles.add(username);
+    return () => void shownProfiles.delete(username);
+  }, [username]);
+  return (
+    <ViewTransition name={`${USER}-${username}`} share="cover-morph" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+/** Pessoa clicada, para o esqueleto do perfil (mesmas regras de `PendingCover`). */
+export function usePendingUser() {
+  const [user] = useState(() => pending.user);
+  return user;
 }
