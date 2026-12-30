@@ -9,7 +9,7 @@ import {
 } from '@savepoint/shared';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
-import { GameLink, LinkCover } from './CoverMorph';
+import { GameLink, LinkCover, ListLink } from './CoverMorph';
 import { GameCover } from './GameCover';
 import { Icon, STATUS_COLOR, STATUS_ICON } from './Icon';
 
@@ -112,9 +112,9 @@ export function SectionHead({ title, href, link = 'Ver mais' }: { title: string;
 export function ListCard({ list, heading: Heading = 'h3' }: { list: ListSummary; heading?: 'h2' | 'h3' }) {
   const slots = [...list.preview, ...Array(Math.max(0, 5 - list.preview.length)).fill(null)] as (GameSummary | null)[];
   return (
-    <Link href={`/lists/${list.id}`} className="list-card">
+    <ListLink list={list} className="list-card">
       <div className="list-stack">
-        {slots.map((g, i) => (g ? <GameCover key={g.id} game={g} /> : <div key={i} className="cover cover-placeholder" />))}
+        {slots.map((g, i) => (g ? <LinkCover key={g.id} game={g} /> : <div key={i} className="cover cover-placeholder" />))}
       </div>
       <Heading>{list.title}</Heading>
       <div className="list-meta">
@@ -127,7 +127,7 @@ export function ListCard({ list, heading: Heading = 'h3' }: { list: ListSummary;
         </span>
         {list.ranked && <span className="tag">Ranking</span>}
       </div>
-    </Link>
+    </ListLink>
   );
 }
 

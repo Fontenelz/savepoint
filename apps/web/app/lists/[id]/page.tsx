@@ -1,8 +1,8 @@
-import type { CSSProperties } from 'react';
 import type { ListDetail } from '@savepoint/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Empty, Poster, UserLink } from '@/components/bits';
+import { ListItem } from '@/components/CoverMorph';
 import { Icon } from '@/components/Icon';
 import { ShareButton } from '@/components/ShareButton';
 import { api, apiOrNotFound } from '@/lib/api';
@@ -67,10 +67,9 @@ export default async function ListPage({ params }: Props) {
         ) : (
           <div className={`grid-posters lg stagger ${list.ranked ? 'ranked' : ''}`}>
             {list.items.map((item, i) => (
-              <div key={item.game.id} style={{ '--i': i } as CSSProperties}>
+              <ListItem key={item.game.id} listId={list.id} slug={item.game.slug} index={i} rank={list.ranked ? item.position : null}>
                 <Poster game={item.game} />
-                {list.ranked && <span className="poster-rank">{item.position}</span>}
-              </div>
+              </ListItem>
             ))}
           </div>
         )}
