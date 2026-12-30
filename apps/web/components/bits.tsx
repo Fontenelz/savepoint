@@ -9,7 +9,7 @@ import {
 } from '@savepoint/shared';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
-import { GameLink, LinkCover, ListLink } from './CoverMorph';
+import { GameLink, LinkCover, ListLink, MorphItem, ProfileLink, type AvatarUser } from './CoverMorph';
 import { GameCover } from './GameCover';
 import { Icon, STATUS_COLOR, STATUS_ICON } from './Icon';
 
@@ -50,12 +50,22 @@ export function Avatar({
   );
 }
 
+/** Só os campos do avatar, para passar a um componente cliente. */
+export const avatarUser = ({ username, displayName, avatarHue, avatarUrl }: AvatarUser): AvatarUser => ({
+  username,
+  displayName,
+  avatarHue,
+  avatarUrl,
+});
+
 export function UserLink({ user, size = 22 }: { user: UserSummary; size?: number }) {
   return (
-    <Link href={`/u/${user.username}`} className="user-line">
-      <Avatar user={user} size={size} />
+    <ProfileLink user={avatarUser(user)} className="user-line">
+      <MorphItem slug={user.username}>
+        <Avatar user={user} size={size} />
+      </MorphItem>
       {user.displayName}
-    </Link>
+    </ProfileLink>
   );
 }
 

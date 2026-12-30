@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Avatar } from '@/components/bits';
+import { AvatarTarget } from '@/components/CoverMorph';
 import { ProfileActions } from '@/components/ProfileActions';
 import { Icon } from '@/components/Icon';
 import { ProfileTabs } from '@/components/ProfileTabs';
@@ -21,7 +22,9 @@ export default async function ProfileLayout({
   return (
     <div className="shell">
       <header className="profile-head">
-        <Avatar user={user} size={84} />
+        <AvatarTarget username={user.username}>
+          <Avatar user={user} size={84} />
+        </AvatarTarget>
         <div className="profile-id">
           <h1>
             {user.displayName} <span className="handle">@{user.username}</span>

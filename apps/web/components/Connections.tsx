@@ -1,6 +1,7 @@
 import type { FollowEntry, Paginated } from '@savepoint/shared';
 import Link from 'next/link';
-import { Avatar, Empty, Pagination } from '@/components/bits';
+import { Avatar, Empty, Pagination, avatarUser } from '@/components/bits';
+import { MorphItem, ProfileLink } from '@/components/CoverMorph';
 import { FollowButton } from '@/components/FollowButton';
 import { api } from '@/lib/api';
 import { getProfile } from '@/lib/profile';
@@ -53,8 +54,10 @@ export async function Connections({ username, kind, page }: { username: string; 
         <ul className="connections-list">
           {data.items.map((u) => (
             <li key={u.id} className="connection">
-              <Link href={`/u/${u.username}`} className="connection-who">
-                <Avatar user={u} size={44} />
+              <ProfileLink user={avatarUser(u)} className="connection-who">
+                <MorphItem slug={u.username}>
+                  <Avatar user={u} size={44} />
+                </MorphItem>
                 <span className="connection-text">
                   <strong className="connection-name">{u.displayName}</strong>
                   <span className="connection-handle">
@@ -66,7 +69,7 @@ export async function Connections({ username, kind, page }: { username: string; 
                   </span>
                   {u.bio && <span className="connection-bio">{u.bio}</span>}
                 </span>
-              </Link>
+              </ProfileLink>
               {viewer && viewer.id !== u.id && (
                 <FollowButton key={`${u.id}-${u.viewerFollows}`} username={u.username} initial={u.viewerFollows} />
               )}
