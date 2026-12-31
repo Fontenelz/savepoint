@@ -1,6 +1,6 @@
 import type { GameDetail } from '@savepoint/shared';
 import { ImageResponse } from 'next/og';
-import { C, Cover, Logo, OG_CACHE, STORY_SIZE, loadImage } from '@/lib/og';
+import { C, Cover, LogoFull, OG_CACHE, STORY_SIZE, loadImage } from '@/lib/og';
 import { publicApi } from '@/lib/public-api';
 
 /**
@@ -62,8 +62,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
         <div style={{ display: 'flex', width: 150, height: 2, background: C.muted, opacity: 0.6 }} />
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginTop: 18 }}>
-        <Logo size={64} />
-        <div style={{ display: 'flex', fontSize: 54, fontWeight: 700, color: C.text, letterSpacing: -0.5 }}>savepoint</div>
+        <LogoFull height={64} />
       </div>
     </div>,
     {

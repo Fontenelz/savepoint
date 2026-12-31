@@ -2,20 +2,17 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { getViewer } from '@/lib/session';
 import { Icon } from './Icon';
-import { LogoFlag } from './LogoFlag';
+import { LogoFull } from './Logo';
 import { MobileDrawer } from './MobileDrawer';
 import { NotificationBell } from './NotificationBell';
 import { QuickLog } from './QuickLog';
 import { SteamHeaderLink } from './SteamHeaderLink';
 import { UserMenu } from './UserMenu';
 
-export { LogoFlag };
-
 export function Logo() {
   return (
     <Link href="/" className="logo" aria-label="Savepoint — início">
-      <LogoFlag />
-      Savepoint
+      <LogoFull />
     </Link>
   );
 }

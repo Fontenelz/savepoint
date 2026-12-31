@@ -1,4 +1,4 @@
-import { C, GradientLine, Logo, OG_CACHE, OG_SIZE, ogImage } from '@/lib/og';
+import { C, GradientLine, LogoFull, OG_CACHE, OG_SIZE, ogImage } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -11,8 +11,7 @@ export default function Image() {
       <GradientLine />
       <div style={{ display: 'flex', flex: 1, flexDirection: 'column', justifyContent: 'center', padding: '0 90px', gap: 28 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-          <Logo size={112} />
-          <div style={{ display: 'flex', fontSize: 104, fontWeight: 800, color: C.text, letterSpacing: -3 }}>savepoint</div>
+          <LogoFull height={120} />
         </div>
         <div style={{ display: 'flex', fontSize: 46, fontWeight: 700, color: C.accent }}>Seu diário de jogos.</div>
         <div style={{ display: 'flex', fontSize: 30, color: C.text2, maxWidth: 900, lineHeight: 1.35 }}>

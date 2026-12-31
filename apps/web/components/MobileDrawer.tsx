@@ -23,7 +23,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { logoutAction } from '@/app/actions';
 import { Avatar } from './bits';
-import { LogoFlag } from './LogoFlag';
+import { LogoFull } from './Logo';
 
 type Item = { href: string; label: string; icon: PhosphorIcon };
 
@@ -183,9 +183,8 @@ export function MobileDrawer({ viewer }: { viewer: Omit<Viewer, 'email'> | null 
           </Link>
         ) : (
           <div className="drawer-guest">
-            <span className="logo">
-              <LogoFlag />
-              Savepoint
+            <span className="logo" role="img" aria-label="Savepoint">
+              <LogoFull />
             </span>
             <p>Seu diário de jogos.</p>
             <div className="drawer-guest-actions">

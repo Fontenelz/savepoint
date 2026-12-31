@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { ListDetail } from '@savepoint/shared';
 import { ImageResponse } from 'next/og';
 import sharp from 'sharp';
-import { C, GradientLine, Logo, OG_CACHE } from './og';
+import { C, GradientLine, LogoFull, OG_CACHE } from './og';
 import { absoluteMediaUrl, publicApi } from './public-api';
 import { SITE_URL } from './site';
 
@@ -269,8 +269,7 @@ export async function listImage(list: ListDetail | null, format: ListFormat) {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: Math.round(16 * s) }}>
-        <Logo size={Math.round(52 * s)} />
-        <div style={{ display: 'flex', fontSize: Math.round(40 * s), fontWeight: 700, color: C.text, letterSpacing: -0.5 }}>savepoint</div>
+        <LogoFull height={Math.round(48 * s)} />
       </div>
       <div style={{ display: 'flex', fontSize: Math.round(28 * s), color: C.muted }}>{new URL(SITE_URL).host}</div>
     </div>
