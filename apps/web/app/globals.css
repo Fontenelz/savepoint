@@ -261,6 +261,27 @@ p {
   color: var(--faint);
 }
 
+/* Tablet e janela estreita: a busca encolhe e os espaços diminuem, para o cabeçalho caber inteiro */
+@media (min-width: 761px) and (max-width: 1020px) {
+  .site-header .shell {
+    gap: 12px;
+  }
+
+  .site-header .nav a {
+    padding-inline: 6px;
+  }
+
+  .header-search {
+    flex: 0 1 200px;
+    min-width: 76px;
+  }
+
+  .header-search input,
+  .header-search input:focus {
+    width: 100%;
+  }
+}
+
 /* Menu lateral do celular (estilo app do X): só no celular (ver @media max-width 760px) */
 .drawer {
   display: none;
@@ -3232,6 +3253,12 @@ main:has(.skel) ~ .site-footer {
   object-position: center;
   opacity: 0;
   transition: opacity 0.9s ease;
+}
+
+/* Formato de cinema: o quadro sobra em cima e embaixo do banner, e as faixas pretas ficam cortadas */
+.backdrop-video.is-letterbox {
+  top: -18%;
+  height: 136%;
 }
 
 .backdrop-video.is-ready {
