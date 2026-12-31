@@ -1,8 +1,8 @@
 /**
- * TESTE: trecho do trailer da Steam como banner da página do jogo (5 jogos, escolhidos à mão).
+ * Trecho do trailer da Steam que toca como banner da página do jogo (escolhidos à mão).
  * `src` é a playlist só de imagem (sem áudio) em 720p. `start`/`end` (segundos) evitam logos e textos.
  */
-export type BannerVideoClip = { src: string; start: number; end: number };
+export type BannerVideoClip = { src: string; start: number; end: number; /** Formato de cinema: tem faixas pretas em cima e embaixo. */ letterbox?: boolean };
 
 export const BANNER_VIDEOS: Record<string, BannerVideoClip> = {
   'hades': {
@@ -24,10 +24,12 @@ export const BANNER_VIDEOS: Record<string, BannerVideoClip> = {
     src: 'https://video.akamai.steamstatic.com/store_trailers/1091500/798578/0d0c54b81225b2b7760d1a99b6c5950cb85a1767/1750617872/hls_264_1_video.m3u8',
     start: 57,
     end: 80,
+    letterbox: true,
   },
   'red-dead-redemption-2': {
     src: 'https://video.akamai.steamstatic.com/store_trailers/1174180/254597/faa95c66c77c5e0c75488d220c73e90ef869399b/1750634152/hls_264_1_video.m3u8',
     start: 15,
     end: 25,
+    letterbox: true,
   },
 };

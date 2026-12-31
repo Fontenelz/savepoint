@@ -14,7 +14,7 @@ function videoAllowed() {
  * Trecho mudo do trailer, em loop, por cima do banner. A imagem continua embaixo: aparece antes de o
  * vídeo carregar e é o que fica se ele falhar. Pausa fora da tela, com a aba escondida ou pelo botão.
  */
-export function BannerVideo({ src, start, end }: BannerVideoClip) {
+export function BannerVideo({ src, start, end, letterbox }: BannerVideoClip) {
   const ref = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -99,7 +99,7 @@ export function BannerVideo({ src, start, end }: BannerVideoClip) {
 
   return (
     <>
-      <video ref={ref} className={`backdrop-img backdrop-video ${ready ? 'is-ready' : ''}`} muted playsInline preload="none" aria-hidden tabIndex={-1} />
+      <video ref={ref} className={`backdrop-img backdrop-video ${letterbox ? 'is-letterbox' : ''} ${ready ? 'is-ready' : ''}`} muted playsInline preload="none" aria-hidden tabIndex={-1} />
       {ready && (
         <button type="button" className="backdrop-toggle" onClick={toggle} aria-label={paused ? 'Tocar vídeo do banner' : 'Pausar vídeo do banner'}>
           <Icon name={paused ? 'play' : 'pause'} size={16} />
