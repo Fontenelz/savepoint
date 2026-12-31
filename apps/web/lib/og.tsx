@@ -1,6 +1,7 @@
 import 'server-only';
 import { ImageResponse } from 'next/og';
 import type { ReactNode } from 'react';
+import { LOGO, MARK } from './brand';
 import { absoluteMediaUrl } from './public-api';
 
 /** Tamanho recomendado para pré-visualização de links (WhatsApp, X, Discord, LinkedIn…). */
@@ -55,25 +56,25 @@ export async function loadImage(url: string | null | undefined): Promise<string 
   }
 }
 
-export function Logo({ size = 44 }: { size?: number }) {
+/** Logo completo (símbolo + nome). */
+export function LogoFull({ height = 44 }: { height?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48">
-      <rect width="48" height="48" rx="11" fill={C.bg} />
-      <path fill={C.text} d="M20.5 9H16a7.5 7.5 0 0 0 0 15h4.5v-5H16a2.5 2.5 0 0 1 0-5h4.5z" />
-      <path fill={C.text} d="M30 24h2a7.5 7.5 0 0 1 0 15H9v-5h23a2.5 2.5 0 0 0 0-5h-2z" />
-      <path fill={C.accent} d="M21.5 9H26v14h-4.5zM26 9h12l-3.5 4.5L38 18H26zM18.5 22.5h10.5l-5.25 6z" />
+    <svg width={Math.round((height * LOGO.width) / LOGO.height)} height={height} viewBox={`0 0 ${LOGO.width} ${LOGO.height}`}>
+      <g transform={LOGO.markTransform}>
+        <path fill={C.text} d={MARK.saves} />
+        <path fill={C.accent} d={MARK.checkpoint} />
+      </g>
+      <g transform={LOGO.wordTransform}>
+        <path fill={C.text} d={LOGO.word} />
+        <path fill={C.accent} d={LOGO.dot} />
+      </g>
     </svg>
   );
 }
 
 /** Marca no rodapé de todas as imagens. */
 export function Brand() {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-      <Logo size={40} />
-      <div style={{ display: 'flex', fontSize: 30, fontWeight: 700, color: C.text, letterSpacing: -0.5 }}>savepoint</div>
-    </div>
-  );
+  return <LogoFull height={38} />;
 }
 
 /**

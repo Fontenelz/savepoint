@@ -1,6 +1,6 @@
 import { PLAY_STATUS_LABEL } from '@savepoint/shared';
 import { ImageResponse } from 'next/og';
-import { C, Cover, GradientLine, Logo, OG_CACHE, STORY_SIZE, loadImage } from '@/lib/og';
+import { C, Cover, GradientLine, LogoFull, OG_CACHE, STORY_SIZE, loadImage } from '@/lib/og';
 import { Heart, ReviewAvatar, STATUS_HEX, StarRow, Tag, excerpt, loadReview } from '@/lib/og-review';
 import { SITE_URL } from '@/lib/site';
 
@@ -84,8 +84,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ usernam
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '40px 0 220px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <Logo size={60} />
-          <div style={{ display: 'flex', fontSize: 46, fontWeight: 700, color: C.text, letterSpacing: -0.5 }}>savepoint</div>
+          <LogoFull height={56} />
         </div>
         <div style={{ display: 'flex', fontSize: 30, color: C.muted }}>{new URL(SITE_URL).host}</div>
       </div>
