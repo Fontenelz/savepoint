@@ -15,6 +15,7 @@ import { notFound } from 'next/navigation';
 import { Suspense, cache } from 'react';
 import { Avatar, Histogram, ListCard, Poster, SectionHead, ShelfBar, Stars } from '@/components/bits';
 import { GameActions, OpenLogButton } from '@/components/GameActions';
+import { BannerVideo } from '@/components/BannerVideo';
 import { FallbackImg } from '@/components/FallbackImg';
 import { CoverCard } from '@/components/CoverCard';
 import { GameCover } from '@/components/GameCover';
@@ -23,6 +24,7 @@ import { Icon, STATUS_COLOR } from '@/components/Icon';
 import { Review } from '@/components/Review';
 import { Slider } from '@/components/Slider';
 import { api } from '@/lib/api';
+import { BANNER_VIDEOS } from '@/lib/banner-videos';
 import { cachedGame } from '@/lib/cached';
 import { plural } from '@/lib/format';
 import { tokenUsername, viewerWith } from '@/lib/session';
@@ -112,6 +114,8 @@ export default async function GamePage({ params }: Props) {
   const game = await cachedGame(slug);
   if (!game) notFound();
   const { stats } = game;
+  // Só com banner: o vídeo entra por cima da imagem, que continua valendo se ele falhar.
+  const clip = game.backdropUrl ? BANNER_VIDEOS[game.slug] : undefined;
   // "Jogaram" = na estante, menos quem só quer jogar (inclui quem veio da Steam só com horas).
   const played = Math.max(0, stats.playerCount - stats.statusCounts.BACKLOG);
 
@@ -119,25 +123,28 @@ export default async function GamePage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: gameJsonLd(game) }} />
       <GameTopBar />
-      <div className={`backdrop ${game.backdropUrl ? 'has-art' : ''}`} aria-hidden>
-        {game.backdropUrl ? (
-          // Banner fora do ar: mesmo fundo de quando não há banner (capa desfocada).
-          <FallbackImg
-            className="backdrop-img"
-            src={game.backdropUrl}
-            alt=""
-            fallback={
-              <div className="backdrop-art">
-                <GameCover game={game} />
-              </div>
-            }
-          />
-        ) : (
-          <div className="backdrop-art">
-            <GameCover game={game} />
-          </div>
-        )}
-        <div className="backdrop-pattern" />
+      <div className={`backdrop ${game.backdropUrl ? 'has-art' : ''}`}>
+        <div className="backdrop-layers" aria-hidden>
+          {game.backdropUrl ? (
+            // Banner fora do ar: mesmo fundo de quando não há banner (capa desfocada).
+            <FallbackImg
+              className="backdrop-img"
+              src={game.backdropUrl}
+              alt=""
+              fallback={
+                <div className="backdrop-art">
+                  <GameCover game={game} />
+                </div>
+              }
+            />
+          ) : (
+            <div className="backdrop-art">
+              <GameCover game={game} />
+            </div>
+          )}
+          <div className="backdrop-pattern" />
+        </div>
+        {clip && <BannerVideo {...clip} />}
       </div>
 
       <div className="shell game-layout">

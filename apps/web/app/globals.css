@@ -261,6 +261,27 @@ p {
   color: var(--faint);
 }
 
+/* Tablet e janela estreita: a busca encolhe e os espaços diminuem, para o cabeçalho caber inteiro */
+@media (min-width: 761px) and (max-width: 1020px) {
+  .site-header .shell {
+    gap: 12px;
+  }
+
+  .site-header .nav a {
+    padding-inline: 6px;
+  }
+
+  .header-search {
+    flex: 0 1 200px;
+    min-width: 76px;
+  }
+
+  .header-search input,
+  .header-search input:focus {
+    width: 100%;
+  }
+}
+
 /* Menu lateral do celular (estilo app do X): só no celular (ver @media max-width 760px) */
 .drawer {
   display: none;
@@ -3221,6 +3242,65 @@ main:has(.skel) ~ .site-footer {
   margin: 0 auto;
   /* Some nas laterais da própria imagem: em telas largas ela é mais estreita que o banner */
   mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.backdrop-layers {
+  display: contents;
+}
+
+/* Trailer sobre o banner: aparece aos poucos quando começa a tocar */
+.backdrop-video {
+  object-position: center;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+/* Formato de cinema: o quadro sobra em cima e embaixo do banner, e as faixas pretas ficam cortadas */
+.backdrop-video.is-letterbox {
+  top: -18%;
+  height: 136%;
+}
+
+.backdrop-video.is-ready {
+  opacity: 1;
+}
+
+/* As laterais do vídeo são transparentes: a imagem some depois que ele aparece, para não vazar por ali */
+.backdrop-layers .backdrop-img {
+  transition: opacity 0.6s ease;
+}
+
+.backdrop-layers:has(+ .backdrop-video.is-ready) .backdrop-img {
+  opacity: 0;
+  transition-delay: 0.7s;
+}
+
+.backdrop-toggle {
+  position: absolute;
+  top: 16px;
+  right: max(var(--gutter), calc((100% - var(--shell)) / 2 + var(--gutter)));
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 50%;
+  background: rgb(13 14 18 / 0.6);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.backdrop-toggle:hover {
+  background: rgb(13 14 18 / 0.85);
+}
+
+@media (max-width: 760px) {
+  .backdrop-video,
+  .backdrop-toggle {
+    display: none;
+  }
 }
 
 .backdrop.has-art::after {
