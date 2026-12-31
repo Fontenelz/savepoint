@@ -61,6 +61,24 @@ DATABASE_URL="<url de produção>" BLOB_READ_WRITE_TOKEN="<token>" pnpm db:seed
 - **Conta demo:** a senha aparece na home e qualquer pessoa pode alterar o perfil `demo`.
 - **Capas:** são arte das publicadoras. Uso aceitável em portfólio não comercial; o plano Hobby da Vercel também é só para uso pessoal/não comercial.
 
+## 6. Trocar o trailer do banner de um jogo
+
+Os trechos ficam na tabela `BannerClip` (um por jogo). Dá para trocar pelo **SQL Editor** do Neon, sem deploy; o site mostra a mudança em poucos minutos (cache da página).
+
+```sql
+-- Adiciona ou troca (slug, playlist de vídeo sem áudio, começo e fim em segundos, formato de cinema)
+INSERT INTO "BannerClip" ("gameId", "src", "start", "end", "letterbox")
+SELECT "id", 'https://video.akamai.steamstatic.com/store_trailers/.../hls_264_1_video.m3u8', 10, 25, false
+FROM "Game" WHERE "slug" = 'hades'
+ON CONFLICT ("gameId") DO UPDATE
+SET "src" = EXCLUDED."src", "start" = EXCLUDED."start", "end" = EXCLUDED."end", "letterbox" = EXCLUDED."letterbox";
+
+-- Remove (volta a ficar só a imagem)
+DELETE FROM "BannerClip" WHERE "gameId" = (SELECT "id" FROM "Game" WHERE "slug" = 'hades');
+```
+
+O vídeo só aparece em jogo que tem banner. Em trailers antigos, com três qualidades, o 720p é `hls_264_0_video`.
+
 ## Problemas comuns
 
 | Sintoma | Causa provável |

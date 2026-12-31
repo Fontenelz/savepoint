@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { BannerVideoClip } from '@/lib/banner-videos';
+import type { BannerClip } from '@savepoint/shared';
 import { Icon } from './Icon';
 
 /** Só em tela larga, sem "menos animação" e sem economia de dados. */
@@ -14,7 +14,7 @@ function videoAllowed() {
  * Trecho mudo do trailer, em loop, por cima do banner. A imagem continua embaixo: aparece antes de o
  * vídeo carregar e é o que fica se ele falhar. Pausa fora da tela, com a aba escondida ou pelo botão.
  */
-export function BannerVideo({ src, start, end, letterbox }: BannerVideoClip) {
+export function BannerVideo({ src, start, end, letterbox }: BannerClip) {
   const ref = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);

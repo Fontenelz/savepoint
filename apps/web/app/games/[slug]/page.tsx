@@ -24,7 +24,6 @@ import { Icon, STATUS_COLOR } from '@/components/Icon';
 import { Review } from '@/components/Review';
 import { Slider } from '@/components/Slider';
 import { api } from '@/lib/api';
-import { BANNER_VIDEOS } from '@/lib/banner-videos';
 import { cachedGame } from '@/lib/cached';
 import { plural } from '@/lib/format';
 import { tokenUsername, viewerWith } from '@/lib/session';
@@ -115,7 +114,7 @@ export default async function GamePage({ params }: Props) {
   if (!game) notFound();
   const { stats } = game;
   // Só com banner: o vídeo entra por cima da imagem, que continua valendo se ele falhar.
-  const clip = game.backdropUrl ? BANNER_VIDEOS[game.slug] : undefined;
+  const clip = game.backdropUrl ? game.bannerClip : null;
   // "Jogaram" = na estante, menos quem só quer jogar (inclui quem veio da Steam só com horas).
   const played = Math.max(0, stats.playerCount - stats.statusCounts.BACKLOG);
 

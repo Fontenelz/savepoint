@@ -178,3 +178,9 @@ export const LISTS = [
     games: ['balatro', 'slay-the-spire', 'hades', 'dead-cells', 'stardew-valley'],
   },
 ];
+
+/** Trechos de trailer no banner, para desenvolvimento (um comum e um em formato de cinema). Os de produção ficam só no banco. */
+export const BANNER_CLIPS: Record<string, { src: string; start: number; end: number; letterbox: boolean }> = {
+  'hades': { src: 'https://video.akamai.steamstatic.com/store_trailers/1145360/312686/b0312c49135823cc34946e98148abfb8da71f0fb/1750627549/hls_264_1_video.m3u8', start: 0.5, end: 18, letterbox: false },
+  'red-dead-redemption-2': { src: 'https://video.akamai.steamstatic.com/store_trailers/1174180/254597/faa95c66c77c5e0c75488d220c73e90ef869399b/1750634152/hls_264_1_video.m3u8', start: 15, end: 25, letterbox: true },
+};
