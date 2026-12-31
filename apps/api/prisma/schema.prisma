@@ -74,6 +74,19 @@ model User {
   reportsReceived   Report[]       @relation("reported")
 }
 
+/// Trecho do trailer da Steam que toca como banner da página do jogo (escolhido à mão).
+model BannerClip {
+  gameId    String  @id
+  game      Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  /// Playlist HLS só de imagem (sem áudio), em 720p.
+  src       String
+  /// Começo e fim em segundos, para evitar logos e textos (o banco exige 0 <= start < end).
+  start     Float
+  end       Float
+  /// Formato de cinema: tem faixas pretas em cima e embaixo.
+  letterbox Boolean @default(false)
+}
+
 model Game {
   id               String        @id @default(cuid())
   slug             String        @unique
@@ -114,12 +127,13 @@ model Game {
   playerCount Int    @default(0)
   likeCount   Int    @default(0)
 
-  genres    Genre[]
-  platforms Platform[]
-  entries   UserGame[]
-  logs      LogEntry[]
-  saves     Save[]
-  listItems ListItem[]
+  genres     Genre[]
+  platforms  Platform[]
+  entries    UserGame[]
+  logs       LogEntry[]
+  saves      Save[]
+  listItems  ListItem[]
+  bannerClip BannerClip?
 
   @@unique([source, externalId])
   @@index([steamAppId])

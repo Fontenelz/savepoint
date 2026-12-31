@@ -206,6 +206,17 @@ export interface FriendEntry {
   liked: boolean;
 }
 
+/** Trecho do trailer que toca como banner da página do jogo. */
+export interface BannerClip {
+  /** Playlist HLS só de imagem (sem áudio). */
+  src: string;
+  /** Começo e fim do trecho, em segundos. */
+  start: number;
+  end: number;
+  /** Formato de cinema: tem faixas pretas em cima e embaixo. */
+  letterbox: boolean;
+}
+
 export interface GameDetail extends GameSummary {
   summary: string | null;
   publisher: string | null;
@@ -213,6 +224,7 @@ export interface GameDetail extends GameSummary {
   /** Sugestão de jogo sem final definido (esportes, MMO, só online): destaca o status "Sem fim". */
   endlessHint: boolean;
   backdropUrl: string | null;
+  bannerClip: BannerClip | null;
   /** Para o link "Ver na Steam". */
   steamAppId: string | null;
   source: CatalogSource;
